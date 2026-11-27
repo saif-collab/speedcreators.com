@@ -3,100 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reel Editor — Style B</title>
+<title>Reel Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Montserrat:wght@500;600;700&family=Poppins:wght@500;600;700&family=DM+Sans:wght@500;600;700&family=Manrope:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Inter:wght@500;600;700&family=Montserrat:wght@500;600;700&family=Poppins:wght@500;600;700&family=DM+Sans:wght@500;600;700&family=Manrope:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0f1115; --panel:#161920; --panel2:#1c2029; --line:#2a2f3a; --text:#e7eaf0; --dim:#8a93a6; --acc:#4f9cf0;
-  --cap:#7c5cff; --scene:#2fb380; --broll:#e0a43a; --cut:#ff5d5d;
+  --ink:#0d1726;          /* app background: the navy of the cards' text, deepened */
+  --panel:#111f35;
+  --raised:#182a47;
+  --hover:#1f3557;
+  --line:rgba(140,199,242,.13);
+  --line2:rgba(140,199,242,.24);
+  --text:#e6eef8;
+  --dim:#8395ae;
+  --faint:#5b6c86;
+  --ice:#8cc7f2;          /* caption key-word glow */
+  --blue:#3885cc;         /* card accent */
+  --sky1:#ffffff; --sky2:#badef3;
+  --danger:#ff8a80;
+  --r:10px;
+  --font:"Geist", Inter, system-ui, sans-serif;
+  --mono:"Geist Mono", ui-monospace, monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.4 Inter,system-ui,sans-serif}
+html,body{margin:0;height:100%;background:var(--ink);color:var(--text);font:13px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 button,select,input,textarea{font:inherit;color:inherit}
-button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;cursor:pointer}
-button:hover{border-color:var(--acc)}
-button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
-input,select,textarea{background:#0c0e12;border:1px solid var(--line);border-radius:5px;padding:5px 7px}
-input[type=color]{padding:0;width:34px;height:26px}
-input[type=checkbox]{width:auto}
-#app{display:grid;grid-template-rows:46px 1fr 250px;height:100%}
-#top{display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line);background:var(--panel)}
-#top .title{font-weight:700;margin-right:10px}
-#top .sp{flex:1}
-#status{color:var(--dim);max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mid{display:grid;grid-template-columns:1fr 400px;min-height:0}
-#stage{display:flex;align-items:center;justify-content:center;min-height:0;padding:12px;position:relative}
-#view{height:100%;max-height:100%;aspect-ratio:9/16;background:#000;border-radius:6px;box-shadow:0 0 0 1px var(--line)}
-#insp{border-left:1px solid var(--line);background:var(--panel);overflow:auto;min-height:0}
-#insp .tabs{display:flex;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:2}
-#insp .tabs button{flex:1;border:0;border-radius:0;background:none;padding:10px;color:var(--dim)}
-#insp .tabs button.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--acc)}
-.sec{padding:12px;border-bottom:1px solid var(--line)}
-.sec h3{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
-.row{display:flex;gap:8px;align-items:center;margin:6px 0}
-.row label{width:96px;color:var(--dim);flex:none}
-.row input[type=text],.row input[type=number],.row select{flex:1;min-width:0}
-textarea.code{width:100%;height:340px;font:12px/1.45 "JetBrains Mono",ui-monospace,monospace;tab-size:2;white-space:pre;resize:vertical}
-.err{color:#ff7b7b;white-space:pre-wrap;font:12px "JetBrains Mono",monospace}
-.hint{color:var(--dim);font-size:12px}
-.line{border:1px solid var(--line);border-radius:6px;padding:6px;margin:6px 0;background:var(--panel2)}
-#tl{border-top:1px solid var(--line);background:var(--panel);display:grid;grid-template-columns:96px 1fr;min-height:0}
-#tlLabels div{height:34px;display:flex;align-items:center;padding-left:10px;color:var(--dim);border-bottom:1px solid var(--line)}
-#tlLabels div:first-child{height:24px}
-#tlScroll{overflow-x:auto;overflow-y:hidden;position:relative}
-#tlInner{position:relative;height:100%}
-#ruler{height:24px;border-bottom:1px solid var(--line);position:relative;cursor:pointer}
-#ruler span{position:absolute;top:4px;font-size:10px;color:var(--dim);transform:translateX(-50%)}
-.track{height:34px;border-bottom:1px solid var(--line);position:relative}
-.clip{position:absolute;top:4px;height:26px;border-radius:5px;padding:0 6px;font-size:11px;line-height:26px;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;cursor:grab;color:#fff;user-select:none}
-.clip.sel{outline:2px solid #fff}
-.clip .h{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize}
+:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 13px;border-radius:8px;border:1px solid var(--line2);background:var(--raised);cursor:pointer;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--hover);border-color:rgba(140,199,242,.4)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.cta{background:linear-gradient(180deg,#4a95dd,#3378bf);border-color:#5aa3e8;color:#fff;box-shadow:0 6px 18px -8px rgba(56,133,204,.9)}
+.btn.cta:hover{background:linear-gradient(180deg,#58a2e6,#3a82c9)}
+.btn.quiet{background:transparent;border-color:transparent;color:var(--dim)}
+.btn.quiet:hover{color:var(--text);background:var(--raised)}
+.btn.sm{height:26px;padding:0 9px;font-size:12px;border-radius:7px}
+.btn svg{width:15px;height:15px}
+.iconbtn{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line2);background:var(--raised);cursor:pointer}
+.iconbtn:hover{background:var(--hover)}
+.iconbtn.play{width:42px;height:42px;background:var(--text);color:var(--ink);border:0}
+.iconbtn.play:hover{background:#fff}
+.iconbtn svg{width:16px;height:16px}
+
+/* ---------- layout */
+#app{display:grid;grid-template-rows:52px minmax(0,1fr) auto;height:100%}
+header{display:flex;align-items:center;gap:14px;padding:0 14px 0 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:600;letter-spacing:-.01em}
+.brand i{width:22px;height:22px;border-radius:6px;background:linear-gradient(160deg,var(--sky1),var(--sky2));box-shadow:0 0 18px rgba(140,199,242,.45);position:relative}
+.brand i::after{content:"";position:absolute;left:5px;right:5px;bottom:6px;height:3px;border-radius:2px;background:var(--blue)}
+.proj{display:flex;align-items:center;gap:10px;min-width:0;color:var(--dim)}
+.proj b{color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ice);box-shadow:0 0 10px var(--ice);display:none}
+.dirty .dot{display:block}
+header .sp{flex:1}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:0;transition:grid-template-columns .2s}
+body.wide .work{grid-template-columns:minmax(0,1fr) 680px}
+
+/* ---------- stage */
+.stage{position:relative;display:grid;grid-template-rows:minmax(0,1fr) 64px;min-height:0;overflow:hidden;
+  background:radial-gradient(60% 55% at 50% 42%,rgba(56,133,204,.22),transparent 70%),radial-gradient(40% 40% at 50% 46%,rgba(140,199,242,.10),transparent 70%)}
+.viewport{display:flex;align-items:center;justify-content:center;padding:22px 22px 6px;min-height:0;position:relative}
+#view{visibility:hidden;height:100%;max-height:100%;aspect-ratio:9/16;border-radius:14px;background:#000;box-shadow:0 0 0 1px rgba(140,199,242,.18),0 30px 80px -30px rgba(0,0,0,.8),0 0 120px -40px rgba(140,199,242,.35)}
+.transport{display:flex;align-items:center;justify-content:center;gap:12px;position:relative}
+.tc{font:500 13px var(--mono);font-variant-numeric:tabular-nums;color:var(--text);min-width:150px;text-align:center}
+.tc span{color:var(--faint)}
+.toast{position:absolute;left:18px;bottom:20px;max-width:38%;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoom{position:absolute;right:18px;bottom:22px;display:flex;align-items:center;gap:8px;color:var(--dim);font-size:12px}
+input[type=range]{accent-color:var(--ice);width:110px}
+
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3}
+.drop{width:min(520px,80%);padding:38px 34px;border-radius:18px;border:1.5px dashed var(--line2);background:rgba(17,31,53,.86);backdrop-filter:blur(10px);text-align:center}
+.drop h1{font-size:24px;letter-spacing:-.02em;margin:0 0 8px;font-weight:600}
+.drop p{color:var(--dim);margin:0 auto 22px;max-width:40ch}
+.drop.over{border-color:var(--ice);background:rgba(24,42,71,.95)}
+
+#exportOverlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(13,23,38,.72);backdrop-filter:blur(6px);z-index:4}
+.exp{width:340px;padding:24px;border-radius:16px;background:var(--panel);border:1px solid var(--line2);text-align:center}
+.exp h2{margin:0 0 4px;font-size:17px;font-weight:600}
+.exp p{margin:0 0 16px;color:var(--dim)}
+.bar{height:6px;border-radius:3px;background:var(--raised);overflow:hidden;margin-bottom:16px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--ice));border-radius:3px;transition:width .2s}
+
+/* ---------- inspector */
+aside{border-left:1px solid var(--line);background:var(--panel);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.seg{display:flex;gap:4px;margin:12px 14px;padding:4px;border-radius:10px;background:var(--ink);border:1px solid var(--line)}
+.seg button{flex:1;height:28px;border:0;border-radius:7px;background:transparent;color:var(--dim);cursor:pointer;font-weight:500}
+.seg button.on{background:var(--raised);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+#pane{overflow:auto;padding:0 14px 30px}
+.group{padding:14px 0 16px;border-top:1px solid var(--line)}
+.group:first-child{border-top:0;padding-top:4px}
+.gh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.gh h3{margin:0;font-size:13px;font-weight:600;letter-spacing:-.005em}
+.gh .kind{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--raised);color:var(--dim)}
+.f{margin:0 0 10px}
+.f label{display:block;font-size:11.5px;color:var(--dim);margin:0 0 5px}
+.f input[type=text],.f input[type=number],.f select{width:100%;height:32px;padding:0 10px;border-radius:7px;border:1px solid var(--line);background:var(--ink);outline:none}
+.f input:focus,.f select:focus,textarea:focus{border-color:rgba(140,199,242,.5)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.swatch{display:flex;gap:8px;align-items:center}
+.swatch input[type=color]{appearance:none;-webkit-appearance:none;width:32px;height:32px;border-radius:8px;border:1px solid var(--line2);padding:0;background:none;cursor:pointer;flex:none}
+.swatch input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
+.swatch input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:12.5px;cursor:pointer}
+.toggle input{appearance:none;-webkit-appearance:none;width:32px;height:18px;border-radius:9px;background:var(--raised);border:1px solid var(--line2);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.toggle input::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--dim);transition:transform .15s,background .15s}
+.toggle input:checked{background:var(--blue);border-color:#5aa3e8}
+.toggle input:checked::after{transform:translateX(14px);background:#fff}
+.card{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px;background:rgba(24,42,71,.45)}
+.card .row{display:flex;gap:8px;align-items:center}
+.hint{color:var(--dim);font-size:12px;line-height:1.5}
+.hint kbd{font:11px var(--mono);padding:1px 5px;border-radius:4px;border:1px solid var(--line2);background:var(--raised);color:var(--text)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.editor{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0a1322}
+.editor .top{display:flex;align-items:center;justify-content:space-between;padding:6px 6px 6px 12px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px}
+.editor .body{display:grid;grid-template-columns:auto minmax(0,1fr);max-height:520px;overflow:auto}
+.gutter{padding:10px 8px 10px 10px;text-align:right;color:var(--faint);font:12px/1.55 var(--mono);user-select:none;white-space:pre}
+.editor textarea{display:block;min-width:100%;min-height:320px;border:0;outline:none;resize:none;background:transparent;padding:10px 12px 10px 4px;font:12px/1.55 var(--mono);white-space:pre;overflow:hidden;tab-size:2;color:#d7e6f7}
+.err{margin-top:8px;color:var(--danger);font:12px/1.5 var(--mono);white-space:pre-wrap}
+.ok{margin-top:8px;color:#7fd4a8;font-size:12px}
+details summary{cursor:pointer;color:var(--dim);font-size:12px;margin:4px 0 8px}
+details textarea{width:100%;height:150px;border-radius:8px;border:1px solid var(--line);background:#0a1322;padding:10px;font:12px/1.5 var(--mono);color:#d7e6f7}
+
+/* ---------- timeline */
+.tl{border-top:1px solid var(--line);background:var(--panel);display:grid;grid-template-columns:116px minmax(0,1fr);height:286px}
+.labels{border-right:1px solid var(--line)}
+.labels div{height:var(--h);display:flex;align-items:center;gap:8px;padding:0 14px;color:var(--dim);font-size:12px;border-bottom:1px solid var(--line)}
+.labels div i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.scroller{overflow-x:auto;overflow-y:hidden;position:relative}
+.scroller::-webkit-scrollbar{height:10px}
+.scroller::-webkit-scrollbar-thumb{background:var(--raised);border-radius:5px;border:2px solid var(--panel)}
+#inner{position:relative;height:100%;padding-left:0}
+.lane{position:relative;height:var(--h);border-bottom:1px solid var(--line)}
+#ruler{cursor:col-resize;background:linear-gradient(var(--panel),var(--panel))}
+#ruler span{position:absolute;top:8px;font:10.5px var(--mono);color:var(--faint);padding-left:5px;border-left:1px solid var(--line2);height:18px;line-height:10px}
+.word{position:absolute;top:6px;height:20px;padding:0 4px;border-radius:4px;font-size:11px;line-height:20px;color:var(--dim);background:rgba(140,199,242,.06);white-space:nowrap;overflow:hidden;text-overflow:clip;border-left:1px solid rgba(140,199,242,.35)}
+.word.now{color:var(--ink);background:var(--ice)}
+.word.tick{padding:0;background:transparent;width:2px!important;height:10px;top:11px;border-left:2px solid rgba(140,199,242,.35)}
+.word.tick.now{border-left-color:var(--ice)}
+.f textarea.list{width:100%;padding:8px 10px;border-radius:7px;border:1px solid var(--line);background:var(--ink);resize:vertical;line-height:1.5;outline:none}
+#wave{position:absolute;left:0;top:0;height:100%}
+.cut{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(255,138,128,.55);pointer-events:none;z-index:1}
+.cut::before{content:"";position:absolute;top:2px;left:-4px;border:4px solid transparent;border-top-color:rgba(255,138,128,.9)}
+.clip{position:absolute;top:5px;bottom:5px;border-radius:7px;padding:0 9px;font-size:11.5px;display:flex;align-items:center;white-space:nowrap;overflow:hidden;cursor:grab;user-select:none;transition:box-shadow .12s}
+.clip:active{cursor:grabbing}
+.clip span{overflow:hidden;text-overflow:ellipsis}
+.clip .h{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:2}
 .clip .h.l{left:0}.clip .h.r{right:0}
-.clip.cap{background:var(--cap)}.clip.scene{background:var(--scene)}.clip.broll{background:var(--broll)}
-.cutm{position:absolute;top:6px;bottom:6px;width:2px;background:var(--cut);opacity:.8}
-#playhead{position:absolute;top:0;bottom:0;width:2px;background:#fff;pointer-events:none;z-index:5}
-#drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;color:var(--dim)}
-#drop b{color:var(--text);font-size:16px}
-#prog{position:absolute;left:12px;right:12px;bottom:12px;height:6px;background:#000;border-radius:3px;display:none}
-#prog i{display:block;height:100%;width:0;background:var(--acc);border-radius:3px}
+.clip .h::after{content:"";position:absolute;top:30%;bottom:30%;left:3px;width:2px;border-radius:1px;background:currentColor;opacity:0}
+.clip:hover .h::after,.clip.sel .h::after{opacity:.55}
+.clip.cap{background:rgba(140,199,242,.14);border:1px solid rgba(140,199,242,.32);color:#d3e9fa}
+.clip.scene{background:linear-gradient(180deg,var(--sky1),var(--sky2));color:#17263b;font-weight:600;border:1px solid #fff}
+.clip.scene::before{content:"";width:3px;align-self:stretch;margin:6px 8px 6px -3px;border-radius:2px;background:var(--blue);flex:none}
+.clip.broll{color:#fff;font-weight:500;border:1px solid rgba(255,255,255,.25);background-color:#2a3a52;background-size:auto 100%;background-repeat:repeat-x;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.clip.broll::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,23,38,.65),rgba(13,23,38,.1));z-index:0}
+.clip.broll span{position:relative;z-index:1}
+.clip.sel{box-shadow:0 0 0 2px #fff,0 0 22px rgba(140,199,242,.55)}
+#playhead{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ice);box-shadow:0 0 12px var(--ice);pointer-events:none;z-index:6}
+#playhead::before{content:"";position:absolute;top:0;left:-6px;width:14px;height:14px;border-radius:3px 3px 7px 7px;background:var(--ice)}
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="top">
-    <span class="title">Reel Editor</span>
-    <label><button id="btnOpen" class="primary">Open project folder</button><input id="dirInput" type="file" webkitdirectory multiple hidden></label>
-    <button id="btnPlay" disabled>▶ Play</button>
-    <span id="tcode">0.00 / 0.00</span>
+  <header>
+    <div class="brand"><i></i>Reel Studio</div>
+    <div class="proj" id="proj"><b id="projTitle">No project open</b><span class="dot" title="Unsaved changes"></span></div>
     <span class="sp"></span>
-    <span id="status">Open a project folder (the one with project.json and base.mp4).</span>
-    <button id="btnSave" disabled>Save project.json</button>
-    <button id="btnExport" class="primary" disabled>Export MP4</button>
-  </div>
-  <div id="mid">
-    <div id="stage">
-      <canvas id="view" width="1080" height="1920"></canvas>
-      <div id="drop"><b>No project open</b><span>Click “Open project folder” and pick the folder for a video (e.g. projects/13).</span></div>
-      <div id="prog"><i></i></div>
-    </div>
-    <div id="insp">
-      <div class="tabs"><button data-tab="sel" class="on">Selected</button><button data-tab="style">Style</button><button data-tab="add">Add</button><button data-tab="help">Help</button></div>
+    <button class="btn quiet" id="btnHelp" title="How it works">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>Help</button>
+    <button class="btn" id="btnOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Open project</button>
+    <button class="btn" id="btnSave" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h8V4M8 20v-6h8v6"/></svg>Save</button>
+    <button class="btn cta" id="btnExport" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export MP4</button>
+    <input id="dirInput" type="file" webkitdirectory multiple hidden>
+  </header>
+
+  <div class="work">
+    <section class="stage">
+      <div class="viewport"><canvas id="view" width="1080" height="1920"></canvas></div>
+      <div class="transport">
+        <span class="toast" id="toast"></span>
+        <button class="iconbtn" id="btnBack" title="Back 1 s (Shift+←)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 6v12l-8-6zM21 6v12l-8-6z"/></svg></button>
+        <button class="iconbtn play" id="btnPlay" title="Play / pause (Space)"><svg id="icoPlay" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5v14l12-7z"/></svg></button>
+        <button class="iconbtn" id="btnFwd" title="Forward 1 s (Shift+→)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 6v12l8-6zM3 6v12l8-6z"/></svg></button>
+        <span class="tc" id="tc">0:00.00 <span>/ 0:00.00</span></span>
+        <label class="zoom">Zoom <input type="range" id="zoom" min="20" max="260" value="60"></label>
+      </div>
+      <div id="empty"><div class="drop" id="drop">
+        <h1>Open a video to edit</h1>
+        <p>Pick a project folder, like <b>projects/13</b>, or drag it onto this window. Everything stays on your Mac.</p>
+        <button class="btn cta" id="btnOpen2">Open project</button>
+      </div></div>
+      <div id="exportOverlay"><div class="exp">
+        <h2>Exporting</h2><p id="expText">Preparing…</p>
+        <div class="bar"><i id="expBar"></i></div>
+        <button class="btn" id="btnCancel">Cancel</button>
+      </div></div>
+    </section>
+    <aside>
+      <div class="seg" role="tablist"><button data-tab="sel" class="on">Edit</button><button data-tab="style">Style</button><button data-tab="add">Add</button></div>
       <div id="pane"></div>
-    </div>
+    </aside>
   </div>
-  <div id="tl">
-    <div id="tlLabels"><div></div><div>Cuts</div><div>B-roll</div><div>Scenes</div><div>Captions</div></div>
-    <div id="tlScroll"><div id="tlInner">
-      <div id="ruler"></div>
-      <div class="track" id="trCuts"></div>
-      <div class="track" id="trBroll"></div>
-      <div class="track" id="trScenes"></div>
-      <div class="track" id="trCaps"></div>
+
+  <section class="tl">
+    <div class="labels">
+      <div style="--h:30px"></div>
+      <div style="--h:32px;--c:rgba(140,199,242,.5)"><i></i>Words</div>
+      <div style="--h:40px;--c:#5b6c86"><i></i>Voice</div>
+      <div style="--h:42px;--c:#8cc7f2"><i></i>Captions</div>
+      <div style="--h:50px;--c:linear-gradient(#fff,#badef3)"><i></i>Scenes</div>
+      <div style="--h:50px;--c:#e0a43a"><i></i>B-roll</div>
+    </div>
+    <div class="scroller" id="scroller"><div id="inner">
+      <div class="lane" id="ruler" style="--h:30px"></div>
+      <div class="lane" id="lnWords" style="--h:32px"></div>
+      <div class="lane" id="lnWave" style="--h:40px"><canvas id="wave" height="40"></canvas></div>
+      <div class="lane" id="lnCaps" style="--h:42px"></div>
+      <div class="lane" id="lnScenes" style="--h:50px"></div>
+      <div class="lane" id="lnBroll" style="--h:50px"></div>
+      <div id="cuts"></div>
       <div id="playhead"></div>
     </div></div>
-  </div>
+  </section>
 </div>
 
 <script>
@@ -1972,30 +2103,17 @@ If you want to offset all timestamps of a track such that the first one is zero,
 if (typeof module === "object" && typeof module.exports === "object") Object.assign(module.exports, Mp4Muxer)
 
 </script>
+
 <script>
 "use strict";
-/* ============================================================================================
-   Reel Editor — browser version of the Speed Creators "Style B" engine.
-   base.mp4  : cut + graded + zoomed talking head with the voice track (made by engine.py project)
-   project.json : everything drawn on top — captions (data), scenes (custom JS code), B-roll, theme
-   The renderer below is a 1:1 port of engine.py (captions, swoosh, card/B-roll dissolves).
-   ============================================================================================ */
 const W = 1080, H = 1920;
-let P = null;                 // project
-let files = {};               // relative path -> File
-let urls = {};                // relative path -> object URL
-let videos = {};              // src -> HTMLVideoElement
-let compiled = {};            // scene id -> {fn, err}
-let sel = null;               // {kind, idx}
-let tab = "sel";
-let playing = false, curT = 0, exporting = false;
-let pps = 60;                 // timeline pixels per second
+let P = null, files = {}, urls = {}, videos = {}, compiled = {};
+let sel = null, tab = "sel", playing = false, curT = 0, exporting = false, cancelExport = false;
+let pps = 60, dirHandle = null, dirty = false, audioBuf = null, thumbs = {};
 const view = document.getElementById("view"), ctx = view.getContext("2d");
-const L1 = new OffscreenCanvas(W, H), l1 = L1.getContext("2d");   // scene layer (sky + contents)
-const L2 = new OffscreenCanvas(W, H), l2 = L2.getContext("2d");   // scene contents (for content-only fades)
+const L1 = new OffscreenCanvas(W, H), l1 = L1.getContext("2d");
+const L2 = new OffscreenCanvas(W, H), l2 = L2.getContext("2d");
 const $ = s => document.querySelector(s);
-const status = m => { $("#status").textContent = m; };
-
 /* ---------------------------------------- easing & helpers (same as lib.py) */
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const eo3 = x => { x = clamp(x); return 1 - (1 - x) ** 3; };
@@ -2301,14 +2419,26 @@ async function seekAll(t) {
   for (const src in videos) { const mt = mediaTimeFor(src, t); if (mt !== null) jobs.push(seekTo(videos[src], mt + 0.001)); }
   await Promise.all(jobs);
 }
+
+/* ============================================================ UI */
+let toastTimer = null;
+function status(m, keep) { const t = $("#toast"); t.textContent = m; clearTimeout(toastTimer); if (!keep) toastTimer = setTimeout(() => t.textContent = "", 6000); }
+function fmt(t) { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(2).padStart(5, "0")}`; }
+function markDirty() { if (!dirty) { dirty = true; $("#proj").classList.add("dirty"); } }
+function clearDirty() { dirty = false; $("#proj").classList.remove("dirty"); }
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ---------- playback */
 let seekBusy = false, seekWant = null;
 async function scrub(t) {
+  if (!P) return;
   curT = clamp(t, 0, P.duration); updateClock(); seekWant = curT; if (seekBusy) return; seekBusy = true;
   while (seekWant !== null) { const w = seekWant; seekWant = null; await seekAll(w); render(ctx, w); }
   seekBusy = false;
 }
+function setPlayIcon() { $("#icoPlay").innerHTML = playing ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path d="M7 5v14l12-7z"/>'; }
 function play() {
-  if (!P || exporting) return; playing = true; $("#btnPlay").textContent = "❚❚ Pause";
+  if (!P || exporting) return; playing = true; setPlayIcon();
   const base = videos[P.base]; base.muted = false;
   if (curT >= P.duration - 0.05) curT = 0;
   base.currentTime = curT; base.play();
@@ -2318,246 +2448,369 @@ function play() {
     for (const src in videos) { if (src === P.base) continue; const v = videos[src], mt = mediaTimeFor(src, curT);
       if (mt === null) { if (!v.paused) v.pause(); continue; }
       if (Math.abs(v.currentTime - mt) > 0.2) v.currentTime = mt; if (v.paused) v.play().catch(() => {}); }
-    render(ctx, curT); updateClock();
+    render(ctx, curT); updateClock(); follow();
     if (curT >= P.duration - 0.02 || base.ended) { pause(); return; }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }
-function pause() { playing = false; $("#btnPlay").textContent = "▶ Play"; for (const s in videos) videos[s].pause(); scrub(curT); }
-function updateClock() { $("#tcode").textContent = `${curT.toFixed(2)} / ${P ? P.duration.toFixed(2) : "0.00"}`;
-  $("#playhead").style.left = (curT * pps) + "px"; }
+function pause() { playing = false; setPlayIcon(); for (const s in videos) videos[s].pause(); scrub(curT); }
+let lastWord = -1;
+function updateClock() {
+  $("#tc").innerHTML = `${fmt(curT)} <span>/ ${fmt(P ? P.duration : 0)}</span>`;
+  $("#playhead").style.left = (curT * pps) + "px";
+  if (P && P.words) { let wi = -1; for (let i = 0; i < P.words.length; i++) { if (P.words[i].s <= curT) wi = i; else break; }
+    if (wi !== lastWord) { const ws = document.querySelectorAll("#lnWords .word"); if (ws[lastWord]) ws[lastWord].classList.remove("now"); if (ws[wi]) ws[wi].classList.add("now"); lastWord = wi; } }
+}
+function follow() { const sc = $("#scroller"), x = curT * pps; if (x < sc.scrollLeft + 40 || x > sc.scrollLeft + sc.clientWidth - 80) sc.scrollLeft = x - sc.clientWidth * 0.3; }
 
-/* ---------------------------------------- loading */
-async function openFolder(list) {
-  files = {}; Object.values(urls).forEach(u => URL.revokeObjectURL(u)); urls = {}; videos = {};
+/* ---------- opening a project */
+async function walkDir(handle, prefix = "") {
+  const out = [];
+  for await (const [name, h] of handle.entries()) {
+    if (name.startsWith(".")) continue;
+    if (h.kind === "file") out.push({ rel: prefix + name, file: await h.getFile() });
+    else out.push(...await walkDir(h, prefix + name + "/"));
+  }
+  return out;
+}
+function walkEntry(entry, prefix = "") {
+  return new Promise(res => {
+    if (entry.isFile) entry.file(f => res([{ rel: prefix + entry.name, file: f }]), () => res([]));
+    else { const rd = entry.createReader(), all = [];
+      const more = () => rd.readEntries(async ents => { if (!ents.length) { const nested = await Promise.all(all.map(e => walkEntry(e, prefix + entry.name + "/"))); res(nested.flat()); }
+        else { all.push(...ents); more(); } }, () => res([]));
+      more(); }
+  });
+}
+async function pickFolder() {
+  if (window.showDirectoryPicker) {
+    try { dirHandle = await window.showDirectoryPicker({ id: "reel-projects", mode: "readwrite" }); }
+    catch (e) { if (e.name === "AbortError") return; dirHandle = null; return $("#dirInput").click(); }
+    status("Reading project…", true);
+    return openList(await walkDir(dirHandle));
+  }
+  $("#dirInput").click();
+}
+async function openList(list) {
+  // list: [{rel, file}] — rel may include the picked folder name as first segment
   let root = null;
-  for (const f of list) { const rel = f.webkitRelativePath || f.name; const parts = rel.split("/"); if (parts[parts.length - 1] === "project.json") root = parts.slice(0, -1).join("/"); }
-  if (root === null) { status("No project.json in that folder."); return; }
-  for (const f of list) { const rel = f.webkitRelativePath || f.name; if (!rel.startsWith(root)) continue; const r = rel.slice(root.length).replace(/^\//, ""); files[r] = f; urls[r] = URL.createObjectURL(f); }
+  for (const it of list) { const parts = it.rel.split("/"); if (parts[parts.length - 1] === "project.json" && (root === null || parts.length - 1 < root.split("/").filter(Boolean).length)) root = parts.slice(0, -1).join("/"); }
+  if (root === null) { status("That folder has no project.json — pick a video's project folder (e.g. projects/13)."); return; }
+  if (playing) pause();
+  Object.values(urls).forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+  files = {}; urls = {}; videos = {}; thumbs = {}; audioBuf = null; sel = null;
+  for (const it of list) { if (root && !it.rel.startsWith(root + "/")) continue; const r = root ? it.rel.slice(root.length + 1) : it.rel; files[r] = it.file; urls[r] = URL.createObjectURL(it.file); }
   const proj = JSON.parse(await files["project.json"].text());
   await loadProject(proj, r => urls[r]);
 }
 async function loadProject(proj, resolve) {
-  P = proj;
-  for (const k of Object.keys(files)) if (!urls[k]) urls[k] = resolve(k);
+  P = proj; clearDirty();
   const need = new Set([P.base, ...P.broll.map(b => b.src), ...P.scenes.filter(s => s.clip).map(s => s.clip.src)]);
   for (const s of need) { if (!urls[s]) urls[s] = resolve(s); videos[s] = makeVideo(s); }
-  // bundled fonts (media/*.otf|ttf) → FontFace named after the file
   const fontJobs = [];
-  for (const r of Object.keys(urls).concat(["media/InterDisplay-SemiBold.otf", "media/InterDisplay-Bold.otf"])) {
-    if (!/\.(otf|ttf|woff2?)$/i.test(r) || fontJobs.find(j => j.r === r)) continue;
+  for (const r of new Set(Object.keys(urls).concat(["media/InterDisplay-SemiBold.otf", "media/InterDisplay-Bold.otf"]))) {
+    if (!/\.(otf|ttf|woff2?)$/i.test(r)) continue;
     const name = r.split("/").pop().replace(/\.[^.]+$/, ""); const url = urls[r] || resolve(r); if (!url) continue;
-    const ff = new FontFace(name, `url(${url})`); fontJobs.push({ r, p: ff.load().then(f => document.fonts.add(f)).catch(() => {}) });
+    fontJobs.push(new FontFace(name, `url(${url})`).load().then(f => document.fonts.add(f)).catch(() => {}));
   }
-  await Promise.all(fontJobs.map(j => j.p)); await document.fonts.ready;
+  await Promise.all(fontJobs); await document.fonts.ready;
   compileAll();
   await Promise.all([...need].map(s => new Promise(res => { const v = videos[s]; if (v.readyState >= 1) res(); else { v.onloadedmetadata = res; v.onerror = res; } })));
-  $("#drop").style.display = "none"; ["#btnPlay", "#btnSave", "#btnExport"].forEach(s => $(s).disabled = false);
-  pps = Math.max(30, Math.min(120, ($("#tlScroll").clientWidth - 40) / P.duration));
+  $("#empty").style.display = "none"; ["#btnSave", "#btnExport"].forEach(s => $(s).disabled = false);
+  $("#projTitle").textContent = P.title || "Untitled";
+  document.title = (P.title || "Untitled") + " — Reel Studio";
+  pps = clamp(($("#scroller").clientWidth - 40) / P.duration, 20, 260); $("#zoom").value = pps; $("#view").style.visibility = "visible";
   buildTimeline(); renderPane(); await scrub(0);
-  status(`Loaded: ${P.scenes.length} scenes, ${P.captions.length} caption blocks, ${P.broll.length} B-roll.`);
+  status(`${P.scenes.length} scenes · ${P.captions.length} caption blocks · ${P.broll.length} B-roll`);
+  loadWave(); P.broll.forEach(b => makeThumb(b.src, b.offset));
 }
 
-/* ---------------------------------------- timeline */
-function buildTimeline() {
-  const inner = $("#tlInner"); inner.style.width = (P.duration * pps + 60) + "px";
-  const ruler = $("#ruler"); ruler.innerHTML = "";
-  for (let s = 0; s <= P.duration; s += (pps < 45 ? 2 : 1)) { const e = document.createElement("span"); e.style.left = (s * pps) + "px"; if (s === 0) e.style.transform = "none"; e.textContent = s + "s"; ruler.appendChild(e); }
-  const cuts = $("#trCuts"); cuts.innerHTML = ""; (P.cuts || []).forEach(t => { const m = document.createElement("div"); m.className = "cutm"; m.style.left = (t * pps) + "px"; m.title = "cut @ " + t.toFixed(2); cuts.appendChild(m); });
-  fillTrack("#trBroll", P.broll, "broll", b => b.src.split("/").pop());
-  fillTrack("#trScenes", P.scenes, "scene", s => s.name || s.id);
-  fillTrack("#trCaps", P.captions, "cap", c => c.lines.map(l => l.text).join(" / "));
-  updateClock();
+/* ---------- waveform + thumbnails (background) */
+async function loadWave() {
+  try { const buf = await (await fetch(urls[P.base])).arrayBuffer();
+    audioBuf = await new OfflineAudioContext(1, 48000, 48000).decodeAudioData(buf); drawWave(); } catch (e) { console.warn(e); }
 }
-function fillTrack(sel_, arr, kind, label) {
-  const tr = $(sel_); tr.innerHTML = "";
+function drawWave() {
+  const cv = $("#wave"); if (!audioBuf || !P) return;
+  const w = Math.min(32000, Math.ceil(P.duration * pps)); cv.width = w; cv.style.width = w + "px";
+  const c = cv.getContext("2d"), d = audioBuf.getChannelData(0), per = d.length / w, mid = 20;
+  c.clearRect(0, 0, w, 40); c.fillStyle = "rgba(140,199,242,.55)";
+  for (let x = 0; x < w; x++) { let m = 0; const a = Math.floor(x * per), b = Math.min(d.length, Math.floor((x + 1) * per));
+    for (let i = a; i < b; i += 4) { const v = Math.abs(d[i]); if (v > m) m = v; }
+    const h = Math.max(1, Math.min(19, Math.sqrt(m) * 26)); c.fillRect(x, mid - h, 1, h * 2); }
+}
+function makeThumb(src, at) {
+  if (thumbs[src] || !urls[src]) return;
+  thumbs[src] = "pending";
+  const v = document.createElement("video"); v.src = urls[src]; v.muted = true; v.preload = "auto";
+  v.onloadeddata = () => { v.currentTime = Math.min((at || 0) + 0.5, Math.max(0, v.duration - 0.1)); };
+  v.onseeked = () => { const c = document.createElement("canvas"); c.height = 80; c.width = Math.round(80 * v.videoWidth / v.videoHeight);
+    c.getContext("2d").drawImage(v, 0, 0, c.width, c.height); thumbs[src] = c.toDataURL("image/jpeg", 0.7); buildTimeline(); };
+}
+
+/* ---------- timeline */
+function buildTimeline() {
+  if (!P) return;
+  const inner = $("#inner"), total = P.duration * pps + 80; inner.style.width = total + "px";
+  const ruler = $("#ruler"); ruler.innerHTML = "";
+  const step = pps < 35 ? 5 : pps < 70 ? 2 : 1;
+  for (let s = 0; s <= P.duration; s += step) { const e = document.createElement("span"); e.style.left = (s * pps) + "px"; e.textContent = fmt(s).replace(/\.00$/, ""); ruler.appendChild(e); }
+  const lw = $("#lnWords"); lw.innerHTML = "";
+  (P.words || []).forEach((w, i) => { const d = document.createElement("div"); d.className = "word" + (i === lastWord ? " now" : ""); d.style.left = (w.s * pps) + "px";
+    const wd = Math.max(3, (w.e - w.s) * pps); d.style.width = wd + "px"; const txt = w.w.replace(/[.,?!]$/, "");
+    if (wd >= txt.length * 5.6 + 8) d.textContent = txt; else d.classList.add("tick");
+    d.title = `word ${i}: ${w.w} (${w.s.toFixed(2)}s)`; lw.appendChild(d); });
+  const cuts = $("#cuts"); cuts.innerHTML = "";
+  (P.cuts || []).forEach(t => { const m = document.createElement("div"); m.className = "cut"; m.style.left = (t * pps) + "px"; m.title = "Cut at " + fmt(t); cuts.appendChild(m); });
+  fillLane("#lnCaps", P.captions, "cap", c => c.lines.map(l => l.text).join(" / "));
+  fillLane("#lnScenes", P.scenes, "scene", s => s.name || s.id);
+  fillLane("#lnBroll", P.broll, "broll", b => b.src.split("/").pop().replace(/\.[^.]+$/, ""));
+  drawWave(); updateClock();
+}
+function fillLane(id, arr, kind, label) {
+  const lane = $(id); lane.innerHTML = "";
   arr.forEach((it, idx) => {
-    const d = document.createElement("div"); d.className = "clip " + kind + (sel && sel.kind === kind && sel.idx === idx ? " sel" : "");
-    d.style.left = (it.start * pps) + "px"; d.style.width = Math.max(6, (it.end - it.start) * pps) + "px"; d.textContent = label(it); d.title = label(it);
-    const hl = document.createElement("i"); hl.className = "h l"; const hr = document.createElement("i"); hr.className = "h r"; d.append(hl, hr);
+    const d = document.createElement("div"); d.className = `clip ${kind}` + (sel && sel.kind === kind && sel.idx === idx ? " sel" : "");
+    d.style.left = (it.start * pps) + "px"; d.style.width = Math.max(8, (it.end - it.start) * pps) + "px";
+    if (kind === "broll" && thumbs[it.src] && thumbs[it.src] !== "pending") d.style.backgroundImage = `url(${thumbs[it.src]})`;
+    const sp = document.createElement("span"); sp.textContent = label(it); d.title = label(it);
+    const hl = document.createElement("i"), hr = document.createElement("i"); hl.className = "h l"; hr.className = "h r";
+    d.append(hl, sp, hr);
     d.onpointerdown = e => startDrag(e, kind, idx, e.target === hl ? "l" : e.target === hr ? "r" : "m");
-    tr.appendChild(d);
+    lane.appendChild(d);
   });
 }
-function snap(t) { if (!P.words) return t; let best = t, bd = 0.08; for (const w of P.words) { const d = Math.abs(w.s - 0.03 - t); if (d < bd) { bd = d; best = w.s - 0.03; } } return best; }
+function snap(t, free) { if (free || !P.words) return t; let best = t, bd = 8 / pps; for (const w of P.words) { const d = Math.abs(w.s - 0.03 - t); if (d < bd) { bd = d; best = w.s - 0.03; } } return best; }
 function arrOf(kind) { return kind === "cap" ? P.captions : kind === "scene" ? P.scenes : P.broll; }
 function startDrag(e, kind, idx, mode) {
-  e.preventDefault(); select(kind, idx);
+  e.preventDefault(); select(kind, idx, false);
   const it = arrOf(kind)[idx], x0 = e.clientX, s0 = it.start, e0 = it.end, lines0 = kind === "cap" ? it.lines.map(l => l.t) : null;
+  let moved = false;
   const move = ev => {
-    const dt = (ev.clientX - x0) / pps;
-    if (mode === "m") { let ns = ev.shiftKey ? s0 + dt : snap(s0 + dt); const d = ns - s0; it.start = s0 + d; it.end = e0 + d; if (lines0) it.lines.forEach((l, k) => l.t = lines0[k] + d); }
-    else if (mode === "l") it.start = Math.min(it.end - 0.1, ev.shiftKey ? s0 + dt : snap(s0 + dt));
-    else it.end = Math.max(it.start + 0.1, ev.shiftKey ? e0 + dt : snap(e0 + dt));
-    buildTimeline(); scrub(curT);
+    const dt = (ev.clientX - x0) / pps; if (Math.abs(ev.clientX - x0) > 2) moved = true; if (!moved) return;
+    if (mode === "m") { const d = snap(s0 + dt, ev.shiftKey) - s0; it.start = s0 + d; it.end = e0 + d; if (lines0) it.lines.forEach((l, k) => l.t = lines0[k] + d); }
+    else if (mode === "l") it.start = Math.min(it.end - 0.1, snap(s0 + dt, ev.shiftKey));
+    else it.end = Math.max(it.start + 0.1, snap(e0 + dt, ev.shiftKey));
+    markDirty(); buildTimeline(); scrub(mode === "r" ? it.end - 0.05 : it.start + 0.05);
   };
-  const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); renderPane(); };
+  const up = () => { window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); renderPane(); if (!moved) { const t = it.start + Math.min(0.6, (it.end - it.start) / 2); if (curT < it.start || curT >= it.end) scrub(t); } };
   window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
 }
-$("#ruler").onpointerdown = e => { const r = $("#tlInner").getBoundingClientRect(); const go = ev => { if (playing) pause(); scrub((ev.clientX - r.left) / pps); };
+$("#ruler").onpointerdown = e => {
+  const r = $("#inner").getBoundingClientRect(); const go = ev => { if (playing) pause(); scrub((ev.clientX - r.left) / pps); };
   go(e); const up = () => { window.removeEventListener("pointermove", go); window.removeEventListener("pointerup", up); };
-  window.addEventListener("pointermove", go); window.addEventListener("pointerup", up); };
-function select(kind, idx) { sel = { kind, idx }; tab = "sel"; setTab(); buildTimeline(); const it = arrOf(kind)[idx]; if (curT < it.start || curT >= it.end) scrub(it.start + Math.min(0.6, (it.end - it.start) / 2)); }
+  window.addEventListener("pointermove", go); window.addEventListener("pointerup", up);
+};
+$("#lnWords").onclick = e => { const w = e.target.closest(".word"); if (!w) return; if (playing) pause(); scrub(parseFloat(w.style.left) / pps + 0.001); };
+$("#zoom").oninput = e => { const sc = $("#scroller"), anchor = curT; pps = +e.target.value; buildTimeline(); sc.scrollLeft = anchor * pps - sc.clientWidth * 0.4; };
+function select(kind, idx, jump = true) { sel = { kind, idx }; tab = "sel"; setTab(); buildTimeline(); }
 
-/* ---------------------------------------- inspector */
-function setTab() { document.querySelectorAll("#insp .tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab)); renderPane(); }
-document.querySelectorAll("#insp .tabs button").forEach(b => b.onclick = () => { tab = b.dataset.tab; setTab(); });
-function el(html) { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; }
-function rowNum(label, val, on, step = 0.01) { const r = el(`<div class="row"><label>${label}</label><input type="number" step="${step}"></div>`); const i = r.querySelector("input"); i.value = val; i.oninput = () => { on(parseFloat(i.value)); buildTimeline(); scrub(curT); }; return r; }
-function rowText(label, val, on) { const r = el(`<div class="row"><label>${label}</label><input type="text"></div>`); const i = r.querySelector("input"); i.value = val; i.oninput = () => { on(i.value); buildTimeline(); scrub(curT); }; return r; }
-function rowColor(label, val, on) { const r = el(`<div class="row"><label>${label}</label><input type="color"><input type="text" style="width:90px;flex:none"></div>`); const [c, t] = r.querySelectorAll("input");
-  c.value = val; t.value = val; c.oninput = () => { t.value = c.value; on(c.value); scrub(curT); }; t.onchange = () => { c.value = t.value; on(t.value); scrub(curT); }; return r; }
-function rowCheck(label, val, on) { const r = el(`<div class="row"><label>${label}</label><input type="checkbox"></div>`); const i = r.querySelector("input"); i.checked = !!val; i.onchange = () => { on(i.checked); scrub(curT); }; return r; }
-function sec(title) { const s = el(`<div class="sec"><h3>${title}</h3></div>`); return s; }
+/* ---------- inspector building blocks */
+function setTab() { document.querySelectorAll(".seg button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab)); renderPane(); }
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => { tab = b.dataset.tab; setTab(); });
+function h(html) { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstElementChild; }
+function changed(fn) { return v => { fn(v); markDirty(); buildTimeline(); scrub(curT); }; }
+function fText(label, val, on) { const f = h(`<div class="f"><label></label><input type="text"></div>`); f.querySelector("label").textContent = label; const i = f.querySelector("input"); i.value = val ?? ""; i.oninput = () => changed(on)(i.value); return f; }
+function fNum(label, val, on, step = 0.01) { const f = h(`<div class="f"><label></label><input type="number" step="${step}"></div>`); f.querySelector("label").textContent = label; const i = f.querySelector("input"); i.value = val; i.oninput = () => { const v = parseFloat(i.value); if (!isNaN(v)) changed(on)(v); }; return f; }
+function fColor(label, val, on) { const f = h(`<div class="f"><label></label><div class="swatch"><input type="color"><input type="text"></div></div>`); f.querySelector("label").textContent = label;
+  const [c, t] = f.querySelectorAll("input"); c.value = val; t.value = val; c.oninput = () => { t.value = c.value; changed(on)(c.value); }; t.onchange = () => { if (/^#[0-9a-f]{6}$/i.test(t.value)) { c.value = t.value; changed(on)(t.value); } }; return f; }
+function fToggle(label, val, on) { const f = h(`<label class="toggle"><span></span><input type="checkbox"></label>`); f.querySelector("span").textContent = label; const i = f.querySelector("input"); i.checked = !!val; i.onchange = () => changed(on)(i.checked); return f; }
+function grid(n, ...kids) { const g = h(`<div class="${n === 3 ? "three" : "two"}"></div>`); g.append(...kids); return g; }
+function group(title, kind) { const g = h(`<div class="group"><div class="gh"><h3></h3>${kind ? `<span class="kind"></span>` : ""}</div></div>`); g.querySelector("h3").textContent = title; if (kind) g.querySelector(".kind").textContent = kind; return g; }
+function btn(label, on, cls = "") { const b = h(`<button class="btn sm ${cls}"></button>`); b.textContent = label; b.onclick = on; return b; }
 
 function renderPane() {
-  const pane = $("#pane"); pane.innerHTML = "";
-  if (!P) { pane.appendChild(el(`<div class="sec hint">Open a project first.</div>`)); return; }
-  if (tab === "style") return paneStyle(pane);
-  if (tab === "add") return paneAdd(pane);
-  if (tab === "help") return paneHelp(pane);
-  if (!sel) { pane.appendChild(el(`<div class="sec hint">Click anything on the timeline to edit it. Drag clips to move them, drag their edges to trim (snaps to words; hold Shift for free). Space = play/pause, ←/→ = one frame.</div>`)); return; }
-  const it = arrOf(sel.kind)[sel.idx]; if (!it) { sel = null; return renderPane(); }
-  if (sel.kind === "cap") paneCaption(pane, it);
-  if (sel.kind === "scene") paneScene(pane, it);
-  if (sel.kind === "broll") paneBroll(pane, it);
+  const pane = $("#pane"), key = tab + ":" + (sel ? sel.kind + sel.idx : ""), keep = key === renderPane.last ? pane.scrollTop : 0; renderPane.last = key; pane.innerHTML = "";
+  if (!P) { pane.appendChild(h(`<div class="group hint">Open a project to start editing.</div>`)); return; }
+  if (tab === "style") paneStyle(pane);
+  else if (tab === "add") paneAdd(pane);
+  else if (!sel || !arrOf(sel.kind)[sel.idx]) {
+    sel = null;
+    const g = group("Nothing selected"); pane.appendChild(g);
+    g.appendChild(h(`<div class="hint">Click a caption, scene or B-roll clip on the timeline to edit it.<br><br>Drag a clip to move it, drag its edges to trim. It snaps to spoken words — hold <kbd>Shift</kbd> to move freely.<br><br><kbd>Space</kbd> play · <kbd>←</kbd><kbd>→</kbd> one frame · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> one second · <kbd>⌘S</kbd> save · <kbd>Delete</kbd> remove selected</div>`));
+  } else {
+    const it = arrOf(sel.kind)[sel.idx];
+    if (sel.kind === "cap") paneCaption(pane, it);
+    if (sel.kind === "scene") paneScene(pane, it);
+    if (sel.kind === "broll") paneBroll(pane, it);
+  }
+  pane.scrollTop = keep;
 }
 function paneCaption(pane, b) {
-  const s = sec("Caption block"); pane.appendChild(s);
-  s.append(rowNum("Start", b.start, v => b.start = v), rowNum("End", b.end, v => b.end = v), rowNum("X offset", b.xoff || 0, v => b.xoff = v, 1));
-  const bi = P.captions.indexOf(b);
+  const bi = P.captions.indexOf(b), g = group("Caption", `${fmt(b.start)} – ${fmt(b.end)}`); pane.appendChild(g);
+  g.append(grid(3, fNum("Start", b.start, v => b.start = v), fNum("End", b.end, v => b.end = v), fNum("Shift sideways", b.xoff || 0, v => b.xoff = v, 1)));
+  const lg = group("Lines"); pane.appendChild(lg);
   b.lines.forEach((l, k) => {
-    const box = el(`<div class="line"></div>`);
-    box.append(rowText("Line " + (k + 1), l.text, v => l.text = v), rowNum("Appears at", l.t, v => l.t = v), rowNum("Size", l.size, v => l.size = v, 1),
-      rowCheck("Key word (blue)", l.key, v => { l.key = v; if (v && l.size < P.theme.keySize) l.size = P.theme.keySize; renderPane(); }),
-      rowCheck("Swoosh under", P.swoosh.block === bi && P.swoosh.line === k, v => { P.swoosh = v ? { block: bi, line: k } : { block: -1, line: -1 }; renderPane(); }));
-    const del = el(`<button>Delete line</button>`); del.onclick = () => { b.lines.splice(k, 1); if (!b.lines.length) { P.captions.splice(bi, 1); sel = null; } buildTimeline(); renderPane(); scrub(curT); };
-    box.appendChild(del); s.appendChild(box);
+    const card = h(`<div class="card"></div>`);
+    card.append(fText(`Line ${k + 1}`, l.text, v => l.text = v), grid(2, fNum("Appears at", l.t, v => l.t = v), fNum("Size", l.size, v => l.size = v, 1)),
+      fToggle("Key word (ice blue + glow)", l.key, v => { l.key = v; if (v && l.size < P.theme.keySize) l.size = P.theme.keySize; renderPane(); }),
+      fToggle("Swoosh under this line", P.swoosh.block === bi && P.swoosh.line === k, v => { P.swoosh = v ? { block: bi, line: k } : { block: -1, line: -1 }; renderPane(); }));
+    card.appendChild(h(`<div class="actions"></div>`)).append(btn("Remove line", () => { b.lines.splice(k, 1); if (!b.lines.length) { P.captions.splice(bi, 1); sel = null; } markDirty(); buildTimeline(); renderPane(); scrub(curT); }, "quiet"));
+    lg.appendChild(card);
   });
-  const add = el(`<button>+ Add line</button>`); add.onclick = () => { b.lines.push({ text: "new line", t: b.lines.length ? b.lines[b.lines.length - 1].t + 0.3 : b.start, key: false, size: P.theme.capSize }); renderPane(); scrub(curT); };
-  const delb = el(`<button style="margin-left:6px">Delete block</button>`); delb.onclick = () => { P.captions.splice(bi, 1); sel = null; buildTimeline(); renderPane(); scrub(curT); };
-  s.append(add, delb);
+  lg.appendChild(h(`<div class="actions"></div>`)).append(
+    btn("Add line", () => { const last = b.lines[b.lines.length - 1]; b.lines.push({ text: "new line", t: last ? last.t + 0.3 : b.start, key: false, size: P.theme.capSize }); markDirty(); renderPane(); scrub(curT); }),
+    btn("Delete caption", () => { P.captions.splice(bi, 1); sel = null; markDirty(); buildTimeline(); renderPane(); scrub(curT); }, "quiet"));
 }
-function paramRows(box, obj, path = "") {
+const NICE = { cy: "Centre height", cx: "Centre x", top: "First row height", gap: "Row spacing", textSize: "Text size", rect: "Frame (left, top, right, bottom)",
+  angles: "Angles of the outer items (°)", others: "Other items (one per line)", rows: "Rows", label: "Label", first: "First item", title: "Title", sub: "Subtitle",
+  text: "Text", icon: "Icon (lock, gear, dollar, bank, people, folder)", done: "Ticked", word: "Appears on word #" };
+function nice(key) { if (NICE[key]) return NICE[key]; if (/Word$/.test(key)) return nice(key.replace(/Word$/, "")) + " — appears on word #";
+  const s = key.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
+function paramFields(box, obj, path = "") {
   for (const key of Object.keys(obj)) {
-    const v = obj[key], lab = path + key;
-    if (typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v)) box.appendChild(rowColor(lab, v, x => obj[key] = x));
-    else if (typeof v === "string") box.appendChild(rowText(lab, v, x => obj[key] = x));
-    else if (typeof v === "number") box.appendChild(rowNum(lab, v, x => obj[key] = x, Number.isInteger(v) ? 1 : 0.01));
-    else if (typeof v === "boolean") box.appendChild(rowCheck(lab, v, x => obj[key] = x));
-    else if (v && typeof v === "object") { const sub = el(`<div class="line"><div class="hint">${lab}</div></div>`); paramRows(sub, v, Array.isArray(obj) ? `${key}.` : ""); box.appendChild(sub); }
+    const v = obj[key], lab = nice(key);
+    if (Array.isArray(v) && v.length && v.every(x => typeof x === "string")) {
+      const f = h(`<div class="f"><label></label><textarea class="list" rows="${v.length}"></textarea></div>`); f.querySelector("label").textContent = lab;
+      const ta = f.querySelector("textarea"); ta.value = v.join("\n"); ta.oninput = () => changed(() => obj[key] = ta.value.split("\n").map(s => s.trim()).filter(Boolean))(); box.appendChild(f); continue; }
+    if (Array.isArray(v) && v.length && v.every(x => typeof x === "number")) {
+      box.appendChild(fText(lab, v.join(", "), x => { const n = x.split(",").map(Number); if (n.every(z => !isNaN(z))) obj[key] = n; })); continue; }
+    if (typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v)) box.appendChild(fColor(lab, v, x => obj[key] = x));
+    else if (typeof v === "string") box.appendChild(fText(lab, v, x => obj[key] = x));
+    else if (typeof v === "number") box.appendChild(fNum(lab, v, x => obj[key] = x, Number.isInteger(v) ? 1 : 0.01));
+    else if (typeof v === "boolean") box.appendChild(fToggle(lab, v, x => obj[key] = x));
+    else if (v && typeof v === "object") {
+      const card = h(`<div class="card"><div class="hint" style="margin-bottom:8px"></div></div>`); card.firstChild.textContent = Array.isArray(obj) ? `${path || "Item"} ${+key + 1}` : lab;
+      paramFields(card, v, Array.isArray(v) ? (NICE[key] || nice(key)).replace(/s$/, "") : ""); box.appendChild(card);
+    }
   }
 }
+function lineNums(n) { return Array.from({ length: n }, (_, i) => i + 1).join("\n"); }
 function paneScene(pane, sc) {
-  const s = sec("Scene"); pane.appendChild(s);
-  s.append(rowText("Name", sc.name || sc.id, v => sc.name = v), rowNum("Start", sc.start, v => sc.start = v), rowNum("End", sc.end, v => sc.end = v));
-  if (sc.clip) s.append(rowNum("Clip offset", sc.clip.offset, v => sc.clip.offset = v, 0.1), mediaPicker("Clip file", sc.clip.src, v => { sc.clip.src = v; }));
-  const ps = sec("Parameters (used by the code as p.…)"); pane.appendChild(ps); paramRows(ps, sc.params || (sc.params = {}));
-  const pj = el(`<details><summary class="hint">Edit parameters as JSON</summary><textarea class="code" style="height:160px"></textarea><button>Apply JSON</button></details>`);
-  pj.querySelector("textarea").value = JSON.stringify(sc.params, null, 2);
-  pj.querySelector("button").onclick = () => { try { sc.params = JSON.parse(pj.querySelector("textarea").value); renderPane(); scrub(curT); } catch (e) { alert(e); } };
-  ps.appendChild(pj);
-  const cs = sec("Animation code"); pane.appendChild(cs);
-  cs.appendChild(el(`<div class="hint">(c, t, a, b, p, k) — c: canvas, t: time (s), a/b: scene start (+0.18 s) / end, p: parameters, k: toolkit (k.text, k.panel, k.pop, k.brackets, k.poly, k.cubic, k.circle, icons, k.T(wordIndex), easings). Ctrl/⌘+Enter = apply.</div>`));
-  const ta = el(`<textarea class="code" spellcheck="false"></textarea>`); ta.value = sc.code; cs.appendChild(ta);
-  const err = el(`<div class="err"></div>`);
-  const apply = el(`<button class="primary">Apply code</button>`);
-  const doApply = () => { sc.code = ta.value; compileScene(sc); scrub(curT); setTimeout(() => { const c = compiled[sc.id]; err.textContent = c.err || c.rerr || ""; }, 120); };
-  apply.onclick = doApply; ta.onkeydown = e => { if (e.key === "Tab") { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); } if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); doApply(); } };
-  cs.append(apply, err); err.textContent = (compiled[sc.id] && (compiled[sc.id].err || compiled[sc.id].rerr)) || "";
-  const tools = sec("Scene actions"); pane.appendChild(tools);
-  const dup = el(`<button>Duplicate</button>`); dup.onclick = () => { const n = JSON.parse(JSON.stringify(sc)); n.id = sc.id + "_" + Math.random().toString(36).slice(2, 6); n.name = (sc.name || sc.id) + " copy"; n.start = sc.end; n.end = sc.end + (sc.end - sc.start); P.scenes.push(n); compileScene(n); buildTimeline(); select("scene", P.scenes.length - 1); };
-  const del = el(`<button style="margin-left:6px">Delete scene</button>`); del.onclick = () => { P.scenes.splice(P.scenes.indexOf(sc), 1); sel = null; buildTimeline(); renderPane(); scrub(curT); };
-  tools.append(dup, del);
+  const g = group(sc.name || sc.id, "Scene"); pane.appendChild(g);
+  g.append(fText("Name", sc.name || sc.id, v => sc.name = v), grid(2, fNum("Start", sc.start, v => sc.start = v), fNum("End", sc.end, v => sc.end = v)));
+  if (sc.clip) g.append(mediaPick("Stock clip", sc.clip.src, v => sc.clip.src = v), fNum("Clip starts from (s)", sc.clip.offset, v => sc.clip.offset = v, 0.1));
+  const pg = group("Content"); pane.appendChild(pg);
+  pg.appendChild(h(`<div class="hint" style="margin-bottom:10px">Texts, colours and timings this scene's code reads. Word numbers are the spoken words on the timeline (hover a word to see its number).</div>`));
+  paramFields(pg, sc.params || (sc.params = {}));
+  const det = h(`<details><summary>Edit content as JSON</summary><textarea spellcheck="false"></textarea><div class="actions" style="margin-top:8px"></div></details>`);
+  det.querySelector("textarea").value = JSON.stringify(sc.params, null, 2);
+  det.querySelector(".actions").append(btn("Apply JSON", () => { try { sc.params = JSON.parse(det.querySelector("textarea").value); markDirty(); renderPane(); scrub(curT); } catch (e) { status("JSON error: " + e.message); } }));
+  pg.appendChild(det);
+  const cg = group("Animation code"); pane.appendChild(cg);
+  cg.appendChild(h(`<div class="hint" style="margin-bottom:10px">A function <kbd>(c, t, a, b, p, k)</kbd>: canvas, time, content start, scene end, content above, toolkit. Apply with <kbd>⌘</kbd><kbd>Enter</kbd>.</div>`));
+  const ed = h(`<div class="editor"><div class="top"><span>${(sc.name || sc.id).replace(/[<>&]/g, "")}.js</span></div><div class="body"><div class="gutter"></div><textarea spellcheck="false"></textarea></div></div>`);
+  const ta = ed.querySelector("textarea"), gut = ed.querySelector(".gutter"), msg = h(`<div></div>`);
+  const sizeUp = () => { ta.style.height = "auto"; ta.style.width = "100%"; ta.style.height = ta.scrollHeight + "px"; ta.style.width = Math.max(ta.clientWidth, ta.scrollWidth) + "px"; gut.textContent = lineNums(ta.value.split("\n").length); };
+  ta.value = sc.code;
+  const apply = () => { sc.code = ta.value; compileScene(sc); markDirty(); scrub(curT).then(() => { const c = compiled[sc.id]; const e = c.err || c.rerr;
+    msg.className = e ? "err" : "ok"; msg.textContent = e ? e.split("\n").slice(0, 4).join("\n") : "Applied."; }); };
+  const tools = h(`<div class="actions"></div>`); ed.querySelector(".top").appendChild(tools);
+  tools.append(btn(document.body.classList.contains("wide") ? "Narrow" : "Widen", e => { document.body.classList.toggle("wide"); e.target.textContent = document.body.classList.contains("wide") ? "Narrow" : "Widen"; sizeUp(); }, "quiet"), btn("Apply", apply, "cta"));
+  ta.oninput = sizeUp;
+  ta.onkeydown = e => { if (e.key === "Tab") { e.preventDefault(); ta.setRangeText("  ", ta.selectionStart, ta.selectionEnd, "end"); sizeUp(); }
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); apply(); } };
+  cg.append(ed, msg); requestAnimationFrame(sizeUp);
+  const ce = compiled[sc.id] && (compiled[sc.id].err || compiled[sc.id].rerr); if (ce) { msg.className = "err"; msg.textContent = ce; }
+  const ag = group("Scene"); pane.appendChild(ag);
+  ag.appendChild(h(`<div class="actions"></div>`)).append(
+    btn("Duplicate after", () => { const n = JSON.parse(JSON.stringify(sc)); n.id = sc.id + "_" + Math.random().toString(36).slice(2, 6); n.name = (sc.name || sc.id) + " copy";
+      n.start = sc.end; n.end = Math.min(P.duration, sc.end + (sc.end - sc.start)); P.scenes.push(n); compileScene(n); markDirty(); buildTimeline(); select("scene", P.scenes.length - 1); }),
+    btn("Delete scene", () => { P.scenes.splice(P.scenes.indexOf(sc), 1); sel = null; markDirty(); buildTimeline(); renderPane(); scrub(curT); }, "quiet"));
 }
-function mediaPicker(label, cur, on) {
-  const r = el(`<div class="row"><label>${label}</label><select></select></div>`), s = r.querySelector("select");
-  const vids = Object.keys(urls).filter(k => /\.(mp4|mov|webm|m4v)$/i.test(k) && k !== P.base);
-  vids.forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v; o.selected = v === cur; s.appendChild(o); });
-  s.onchange = () => { if (!videos[s.value]) videos[s.value] = makeVideo(s.value); on(s.value); buildTimeline(); scrub(curT); };
-  return r;
+function mediaPick(label, cur, on) {
+  const f = h(`<div class="f"><label></label><select></select></div>`); f.querySelector("label").textContent = label; const s = f.querySelector("select");
+  Object.keys(urls).filter(k => /\.(mp4|mov|webm|m4v)$/i.test(k) && k !== P.base).forEach(v => { const o = document.createElement("option"); o.value = v; o.textContent = v.split("/").pop(); o.selected = v === cur; s.appendChild(o); });
+  s.onchange = () => { if (!videos[s.value]) videos[s.value] = makeVideo(s.value); makeThumb(s.value, 0); changed(on)(s.value); };
+  return f;
 }
 function paneBroll(pane, br) {
-  const s = sec("B-roll"); pane.appendChild(s);
-  s.append(mediaPicker("File", br.src, v => br.src = v), rowNum("Start", br.start, v => br.start = v), rowNum("End", br.end, v => br.end = v), rowNum("Clip offset", br.offset, v => br.offset = v, 0.1));
-  s.appendChild(el(`<div class="hint">Add new clips by dropping files into the project's media/ folder, then re-open the folder.</div>`));
-  const del = el(`<button>Delete B-roll</button>`); del.onclick = () => { P.broll.splice(P.broll.indexOf(br), 1); sel = null; buildTimeline(); renderPane(); scrub(curT); }; s.appendChild(del);
+  const g = group(br.src.split("/").pop(), "B-roll"); pane.appendChild(g);
+  g.append(mediaPick("Clip", br.src, v => br.src = v), grid(2, fNum("Start", br.start, v => br.start = v), fNum("End", br.end, v => br.end = v)), fNum("Play clip from (s)", br.offset, v => br.offset = v, 0.1));
+  g.appendChild(h(`<div class="hint" style="margin:4px 0 12px">To use a new clip, put the file in this project's <b>media</b> folder and open the project again.</div>`));
+  g.appendChild(h(`<div class="actions"></div>`)).append(btn("Delete B-roll", () => { P.broll.splice(P.broll.indexOf(br), 1); sel = null; markDirty(); buildTimeline(); renderPane(); scrub(curT); }, "quiet"));
 }
 function paneStyle(pane) {
-  const th = P.theme, s = sec("Colours"); pane.appendChild(s);
-  [["white", "Caption text"], ["ice", "Key words"], ["iceGlow", "Key glow"], ["navy", "Card text"], ["blue", "Card accent"], ["grey", "Card muted"], ["skyTop", "Card bg top"], ["skyBottom", "Card bg bottom"]]
-    .forEach(([k, l]) => s.appendChild(rowColor(l, th[k], v => th[k] = v)));
-  const f = sec("Fonts"); pane.appendChild(f);
-  const fonts = ["InterDisplay-SemiBold", "InterDisplay-Bold", "Inter", "Montserrat", "Poppins", "DM Sans", "Manrope", "Plus Jakarta Sans"]
+  const th = P.theme;
+  const cg = group("Captions on his face"); pane.appendChild(cg);
+  cg.append(grid(2, fColor("Text", th.white, v => th.white = v), fColor("Key words", th.ice, v => th.ice = v)), fColor("Key-word glow", th.iceGlow, v => th.iceGlow = v));
+  const kg = group("Cards"); pane.appendChild(kg);
+  kg.append(grid(2, fColor("Text", th.navy, v => th.navy = v), fColor("Accent", th.blue, v => th.blue = v)), grid(2, fColor("Muted text", th.grey, v => th.grey = v), h(`<div></div>`)),
+    grid(2, fColor("Background top", th.skyTop, v => th.skyTop = v), fColor("Background bottom", th.skyBottom, v => th.skyBottom = v)));
+  const fg = group("Fonts"); pane.appendChild(fg);
+  const fonts = ["InterDisplay-SemiBold", "InterDisplay-Bold", "Inter", "Montserrat", "Poppins", "DM Sans", "Manrope", "Plus Jakarta Sans", "Geist"]
     .concat(Object.keys(urls).filter(r => /\.(otf|ttf|woff2?)$/i.test(r)).map(r => r.split("/").pop().replace(/\.[^.]+$/, ""))).filter((v, i, a) => a.indexOf(v) === i);
-  const mk = (label, key) => { const r = el(`<div class="row"><label>${label}</label><select></select></div>`), sel_ = r.querySelector("select");
-    fonts.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; o.selected = th[key] === n; sel_.appendChild(o); });
-    sel_.onchange = async () => { th[key] = sel_.value; await document.fonts.load(`600 40px "${sel_.value}"`); scrub(curT); }; return r; };
-  f.append(mk("Captions", "font"), mk("Card text", "fontBold"));
-  const up = el(`<div class="row"><label>Upload font</label><input type="file" accept=".otf,.ttf,.woff,.woff2"></div>`);
-  up.querySelector("input").onchange = async e => { const file = e.target.files[0]; if (!file) return; const name = file.name.replace(/\.[^.]+$/, ""); const ff = new FontFace(name, await file.arrayBuffer()); await ff.load(); document.fonts.add(ff);
-    urls["media/" + file.name] = URL.createObjectURL(file); th.font = name; renderPane(); scrub(curT); status(`Font ${name} loaded (copy the file into media/ to keep it with the project).`); };
-  f.appendChild(up);
-  const z = sec("Caption layout"); pane.appendChild(z);
-  z.append(rowNum("Normal size", th.capSize, v => th.capSize = v, 1), rowNum("Key size", th.keySize, v => th.keySize = v, 1), rowNum("Tracking", th.tracking, v => th.tracking = v, 0.005),
-    rowNum("Y on face", th.faceY, v => th.faceY = v, 5), rowNum("Y on cards", th.cardY, v => th.cardY = v, 5), rowNum("Transition s", th.transition, v => th.transition = v, 0.02));
-  const apply = el(`<button>Apply sizes to all lines</button>`); apply.onclick = () => { P.captions.forEach(b => b.lines.forEach(l => l.size = l.key ? th.keySize : (l.size < th.capSize ? l.size : th.capSize))); scrub(curT); };
-  z.appendChild(apply);
+  const pick = (label, key) => { const f = h(`<div class="f"><label></label><select></select></div>`); f.querySelector("label").textContent = label; const s = f.querySelector("select");
+    fonts.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; o.selected = th[key] === n; s.appendChild(o); });
+    s.onchange = async () => { th[key] = s.value; await document.fonts.load(`600 40px "${s.value}"`); markDirty(); scrub(curT); }; return f; };
+  fg.append(pick("Captions", "font"), pick("Card text", "fontBold"));
+  const up = h(`<div class="actions"><label class="btn sm">Upload a font…<input type="file" accept=".otf,.ttf,.woff,.woff2" hidden></label></div>`);
+  up.querySelector("input").onchange = async e => { const file = e.target.files[0]; if (!file) return; const name = file.name.replace(/\.[^.]+$/, "");
+    const ff = new FontFace(name, await file.arrayBuffer()); await ff.load(); document.fonts.add(ff); urls["media/" + file.name] = URL.createObjectURL(file); th.font = name;
+    if (dirHandle) { try { const md = await dirHandle.getDirectoryHandle("media", { create: true }); const fh = await md.getFileHandle(file.name, { create: true }); const w = await fh.createWritable(); await w.write(file); await w.close(); } catch (er) {} }
+    markDirty(); renderPane(); scrub(curT); status(`Using ${name}.`); };
+  fg.appendChild(up);
+  const lg = group("Caption layout"); pane.appendChild(lg);
+  lg.append(grid(3, fNum("Normal size", th.capSize, v => th.capSize = v, 1), fNum("Key size", th.keySize, v => th.keySize = v, 1), fNum("Tracking", th.tracking, v => th.tracking = v, 0.005)),
+    grid(3, fNum("Height on face", th.faceY, v => th.faceY = v, 5), fNum("Height on cards", th.cardY, v => th.cardY = v, 5), fNum("Fade length (s)", th.transition, v => th.transition = v, 0.02)));
+  lg.appendChild(h(`<div class="actions"></div>`)).append(btn("Apply sizes to every caption", () => { P.captions.forEach(b => b.lines.forEach(l => l.size = l.key ? th.keySize : Math.min(l.size, th.capSize))); markDirty(); scrub(curT); }));
 }
 const NEW_SCENE = `(c, t, a, b, p, k) => {
-  // a = when the contents start, b = scene end. Everything is drawn on a 1080x1920 canvas over the sky background.
-  const [pa, pb] = k.pop(t, a, 0.4);                 // fade + bounce 0..1
-  k.text(c, p.title, 110, k.W / 2, 860, k.theme.navy, pa);
+  // Runs every frame while the scene is on screen. 1080 x 1920 canvas, sky background already drawn.
+  const [show, bounce] = k.pop(t, a, 0.4);          // 0 → 1 fade, plus a small overshoot
+  c.save(); k.scaleAt(c, k.W / 2, 900, 0.9 + 0.1 * bounce);
+  k.text(c, p.title, 110, k.W / 2, 860, k.theme.navy, show);
+  c.restore();
   k.text(c, p.sub, 50, k.W / 2, 990, k.theme.blue, k.eo3(k.prog(t, a + 0.3, 0.3)), "center", false);
   k.brackets(c, 150, 700, 930, 1150, t, a);
 }`;
 function paneAdd(pane) {
-  const s = sec("Add"); pane.appendChild(s);
-  const b1 = el(`<button>+ Scene at playhead</button>`); b1.onclick = () => { const id = "scene_" + Math.random().toString(36).slice(2, 6);
-    P.scenes.push({ id, name: "new scene", start: curT, end: Math.min(P.duration, curT + 3), params: { title: "Big idea", sub: "supporting line" }, code: NEW_SCENE, clip: null });
-    compileScene(P.scenes[P.scenes.length - 1]); buildTimeline(); select("scene", P.scenes.length - 1); };
-  const b2 = el(`<button>+ Caption block at playhead</button>`); b2.onclick = () => { P.captions.push({ start: curT, end: curT + 1.5, xoff: 0, lines: [{ text: "new caption", t: curT, key: false, size: P.theme.capSize }] });
-    P.captions.sort((x, y) => x.start - y.start); buildTimeline(); select("cap", P.captions.findIndex(c => c.start === curT)); };
-  const b3 = el(`<button>+ B-roll at playhead</button>`); b3.onclick = () => { const v = Object.keys(urls).find(k => /\.(mp4|mov|webm)$/i.test(k) && k !== P.base); if (!v) return alert("Put a clip in media/ first.");
-    if (!videos[v]) videos[v] = makeVideo(v); P.broll.push({ start: curT, end: Math.min(P.duration, curT + 3), src: v, offset: 0 }); buildTimeline(); select("broll", P.broll.length - 1); };
-  s.append(b1, el("<br>"), b2, el("<br>"), b3); s.querySelectorAll("button").forEach(b => b.style.margin = "4px 0");
+  const g = group("Add at the playhead"); pane.appendChild(g);
+  g.appendChild(h(`<div class="hint" style="margin-bottom:12px">Everything is added at ${fmt(curT)}. Move the playhead first to place it somewhere else.</div>`));
+  const rows = [
+    ["Scene", "A full-screen graphic with its own animation code. Starts as a title card you can rewrite.", () => { const id = "scene_" + Math.random().toString(36).slice(2, 6);
+      P.scenes.push({ id, name: "New scene", start: curT, end: Math.min(P.duration, curT + 3), params: { title: "Big idea", sub: "the supporting line" }, code: NEW_SCENE, clip: null });
+      compileScene(P.scenes[P.scenes.length - 1]); markDirty(); select("scene", P.scenes.length - 1); scrub(curT + 0.6); }],
+    ["Caption", "A caption block with one line.", () => { const c = { start: curT, end: Math.min(P.duration, curT + 1.5), xoff: 0, lines: [{ text: "new caption", t: curT, key: false, size: P.theme.capSize }] };
+      P.captions.push(c); P.captions.sort((x, y) => x.start - y.start); markDirty(); select("cap", P.captions.indexOf(c)); scrub(curT + 0.3); }],
+    ["B-roll", "A full-screen clip from this project's media folder.", () => { const v = Object.keys(urls).find(k => /\.(mp4|mov|webm)$/i.test(k) && k !== P.base);
+      if (!v) return status("Put a video clip in the project's media folder first.");
+      if (!videos[v]) videos[v] = makeVideo(v); makeThumb(v, 0); P.broll.push({ start: curT, end: Math.min(P.duration, curT + 3), src: v, offset: 0 }); markDirty(); select("broll", P.broll.length - 1); }],
+  ];
+  rows.forEach(([t, d, fn]) => { const c = h(`<div class="card"><div class="gh"><h3></h3></div><div class="hint" style="margin-bottom:10px"></div><div class="actions"></div></div>`);
+    c.querySelector("h3").textContent = t; c.querySelector(".hint").textContent = d; c.querySelector(".actions").append(btn("Add " + t.toLowerCase(), fn)); g.appendChild(c); });
 }
-function paneHelp(pane) {
-  pane.appendChild(el(`<div class="sec"><h3>How it works</h3><div class="hint" style="color:var(--text)">
-  <p><b>base.mp4</b> is the cut, colour-graded, zoomed talking head with the voice. Everything else is drawn live on top from <b>project.json</b>.</p>
-  <p><b>Captions</b> — click a purple block: change words, timing, key words, size, swoosh. Style tab changes colours/fonts for all.</p>
-  <p><b>Scenes</b> — green blocks. Each is its own animation code. Change its parameters (texts, colours) in the form, or edit the code itself and press Apply.</p>
-  <p><b>B-roll</b> — orange blocks: move/trim, swap the file, change where in the clip it starts.</p>
-  <p><b>Save project.json</b> downloads the edited project — put it back in the project folder (replace the old one).</p>
-  <p><b>Export MP4</b> renders the final 1080×1920 video in this browser (Chrome). Keep the tab in front while it runs.</p>
-  <p>Transitions follow the SOP automatically: captions fade (never slide) between face and card, card→card keeps the background, card→B-roll dissolves straight through.</p></div></div>`));
+function showHelp() {
+  tab = "sel"; sel = null; setTab();
+  const pane = $("#pane"); pane.innerHTML = "";
+  const g = group("How this works"); pane.appendChild(g);
+  g.appendChild(h(`<div class="hint" style="color:var(--text);font-size:12.5px;line-height:1.6">
+  <p><b>The footage</b> (base.mp4) is already cut, colour-graded and zoomed. The red markers on the timeline show where the cuts are. Re-cutting the footage goes through Claude.</p>
+  <p><b>Everything on top is yours:</b> captions, scenes (each with its own animation code), B-roll, colours and fonts.</p>
+  <p><b>Captions:</b> click one to change words, timing, key words, size or the swoosh.</p>
+  <p><b>Scenes:</b> change the content fields, or rewrite the animation code itself and press Apply.</p>
+  <p><b>Save</b> writes project.json back into the project folder. <b>Export MP4</b> renders the final 1080×1920 video here in Chrome. Keep the tab open until it finishes.</p>
+  <p>The SOP transitions are automatic: captions fade (never slide) between face and cards, card → card keeps the background, card → B-roll dissolves straight through.</p></div>`));
 }
 
-/* ---------------------------------------- save */
-$("#btnSave").onclick = () => {
-  const blob = new Blob([JSON.stringify(P, null, 1)], { type: "application/json" });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "project.json"; a.click();
-  status("Downloaded project.json — replace the one in the project folder to keep these edits.");
-};
+/* ---------- save */
+async function save() {
+  if (!P) return;
+  const json = JSON.stringify(P, null, 1);
+  if (dirHandle) {
+    try { const fh = await dirHandle.getFileHandle("project.json", { create: true }); const w = await fh.createWritable(); await w.write(json); await w.close(); clearDirty(); status("Saved."); return; }
+    catch (e) { console.warn(e); }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = "project.json"; a.click();
+  clearDirty(); status("Downloaded project.json. Replace the one in the project folder to keep these edits.");
+}
 
-/* ---------------------------------------- export (WebCodecs → MP4) */
-$("#btnExport").onclick = async () => {
-  if (exporting) return; if (playing) pause();
-  if (!("VideoEncoder" in window)) { alert("This browser can't export (needs Chrome 94+)."); return; }
-  exporting = true; $("#prog").style.display = "block"; const bar = $("#prog i");
+/* ---------- export (WebCodecs → MP4) */
+async function exportMp4() {
+  if (exporting || !P) return; if (playing) pause();
+  if (!("VideoEncoder" in window)) { status("Exporting needs Google Chrome."); return; }
+  exporting = true; cancelExport = false; $("#exportOverlay").style.display = "flex"; const bar = $("#expBar"), txt = $("#expText");
   try {
     const { Muxer, ArrayBufferTarget } = window.Mp4Muxer;
     const fps = P.fps || 30, n = Math.round(P.duration * fps);
     let vcodec = null;
     for (const c of ["avc1.640033", "avc1.640028", "avc1.4d0033", "vp09.00.40.08"]) {
-      const sup = await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: 10e6, framerate: fps });
-      if (sup.supported) { vcodec = c; break; } }
-    if (!vcodec) throw new Error("No supported video encoder.");
-    // audio from base.mp4
-    const abuf = await (await fetch(urls[P.base])).arrayBuffer();
-    const ac = new (window.OfflineAudioContext || window.AudioContext)(2, 48000, 48000);
-    let audio = null; try { audio = await ac.decodeAudioData(abuf.slice(0)); } catch (e) { console.warn("no audio", e); }
+      if ((await VideoEncoder.isConfigSupported({ codec: c, width: W, height: H, bitrate: 10e6, framerate: fps })).supported) { vcodec = c; break; } }
+    if (!vcodec) throw new Error("this browser has no video encoder for 1080×1920.");
+    txt.textContent = "Reading the voice track…";
+    const audio = audioBuf && audioBuf.sampleRate === 48000 && audioBuf.numberOfChannels > 1 ? audioBuf :
+      await new OfflineAudioContext(2, 48000, 48000).decodeAudioData(await (await fetch(urls[P.base])).arrayBuffer()).catch(() => null);
     let acodec = null, aconf = null;
     if (audio && "AudioEncoder" in window) for (const c of ["mp4a.40.2", "opus"]) {
       const conf = { codec: c, sampleRate: audio.sampleRate, numberOfChannels: Math.min(2, audio.numberOfChannels), bitrate: 192000 };
@@ -2566,59 +2819,86 @@ $("#btnExport").onclick = async () => {
     const muxer = new Muxer({ target, fastStart: "in-memory",
       video: { codec: vcodec.startsWith("avc") ? "avc" : "vp9", width: W, height: H, frameRate: fps },
       audio: acodec ? { codec: acodec === "opus" ? "opus" : "aac", numberOfChannels: aconf.numberOfChannels, sampleRate: aconf.sampleRate } : undefined });
-    const venc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => { throw e; } });
+    let encErr = null;
+    const venc = new VideoEncoder({ output: (ch, meta) => muxer.addVideoChunk(ch, meta), error: e => encErr = e });
     venc.configure({ codec: vcodec, width: W, height: H, bitrate: 10e6, framerate: fps, latencyMode: "quality", ...(vcodec.startsWith("avc") ? { avc: { format: "avc" } } : {}) });
-    const off = new OffscreenCanvas(W, H), oc = off.getContext("2d");
+    const off = new OffscreenCanvas(W, H), oc = off.getContext("2d"), t0 = performance.now();
     for (let i = 0; i < n; i++) {
+      if (cancelExport) throw new Error("cancelled");
+      if (encErr) throw encErr;
       const t = i / fps; await seekAll(t); render(oc, t);
       const fr = new VideoFrame(off, { timestamp: Math.round(t * 1e6), duration: Math.round(1e6 / fps) });
       venc.encode(fr, { keyFrame: i % 60 === 0 }); fr.close();
       if (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 5));
-      if (i % 5 === 0) { bar.style.width = (100 * i / n) + "%"; status(`Exporting frame ${i}/${n}…`); render(ctx, t); await new Promise(r => setTimeout(r, 0)); }
+      if (i % 6 === 0) { const pct = i / n, el = (performance.now() - t0) / 1000, left = pct > 0.03 ? el / pct - el : 0;
+        bar.style.width = (100 * pct) + "%"; txt.textContent = `Frame ${i} of ${n}` + (left ? ` · about ${Math.ceil(left / 60)} min left` : "");
+        curT = t; render(ctx, t); updateClock(); await new Promise(r => setTimeout(r, 0)); }
     }
     await venc.flush();
     if (acodec) {
-      const aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => { throw e; } });
+      txt.textContent = "Adding the voice track…";
+      const aenc = new AudioEncoder({ output: (ch, meta) => muxer.addAudioChunk(ch, meta), error: e => encErr = e });
       aenc.configure(aconf);
-      const sr = audio.sampleRate, ch = aconf.numberOfChannels, total = Math.min(audio.length, Math.round(P.duration * sr)), step = 1024;
+      const sr = audio.sampleRate, ch = aconf.numberOfChannels, total = Math.min(audio.length, Math.round(P.duration * sr)), step = 1024, fadeStart = total - Math.round(0.2 * sr);
       const chans = [...Array(ch)].map((_, k) => audio.getChannelData(Math.min(k, audio.numberOfChannels - 1)));
       for (let s0 = 0; s0 < total; s0 += step) {
         const len = Math.min(step, total - s0), data = new Float32Array(len * ch);
-        for (let k = 0; k < ch; k++) { const fadeStart = total - Math.round(0.2 * sr);
-          for (let j = 0; j < len; j++) { const idx = s0 + j; let v = chans[k][idx]; if (idx > fadeStart) v *= (total - idx) / (total - fadeStart); data[k * len + j] = v; } }
+        for (let k = 0; k < ch; k++) for (let j = 0; j < len; j++) { const idx = s0 + j; let v = chans[k][idx]; if (idx > fadeStart) v *= (total - idx) / (total - fadeStart); data[k * len + j] = v; }
         aenc.encode(new AudioData({ format: "f32-planar", sampleRate: sr, numberOfFrames: len, numberOfChannels: ch, timestamp: Math.round(s0 / sr * 1e6), data }));
       }
       await aenc.flush();
     }
+    if (encErr) throw encErr;
     muxer.finalize();
-    const blob = new Blob([target.buffer], { type: "video/mp4" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = (P.title || "edit") + ".mp4"; a.click();
-    status(`Exported ${(blob.size / 1e6).toFixed(1)} MB (${vcodec}${acodec ? " + " + acodec : ", no audio"}).`);
+    const blob = new Blob([target.buffer], { type: "video/mp4" }), name = (P.title || "edit") + ".mp4";
+    let savedTo = null;
+    if (dirHandle) { try { const ed = await dirHandle.getDirectoryHandle("exports", { create: true }); const fh = await ed.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); savedTo = "exports/" + name; } catch (e) {} }
+    if (!savedTo) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
     window.__lastExport = blob;
-  } catch (e) { console.error(e); status("Export failed: " + e.message); window.__exportError = String(e); }
-  exporting = false; $("#prog").style.display = "none"; bar.style.width = "0"; scrub(curT);
-};
+    status(savedTo ? `Exported to ${savedTo} in the project folder (${(blob.size / 1e6).toFixed(1)} MB).` : `Exported ${(blob.size / 1e6).toFixed(1)} MB — check your Downloads.`);
+  } catch (e) { console.error(e); status(e.message === "cancelled" ? "Export cancelled." : "Export failed: " + e.message); window.__exportError = String(e); }
+  exporting = false; $("#exportOverlay").style.display = "none"; bar.style.width = "0"; scrub(curT);
+}
 
-/* ---------------------------------------- wiring */
-$("#btnOpen").onclick = () => $("#dirInput").click();
-$("#dirInput").onchange = e => openFolder([...e.target.files]);
+/* ---------- wiring */
+$("#btnOpen").onclick = pickFolder; $("#btnOpen2").onclick = pickFolder;
+$("#dirInput").onchange = e => openList([...e.target.files].map(f => ({ rel: f.webkitRelativePath || f.name, file: f })));
 $("#btnPlay").onclick = () => playing ? pause() : play();
-window.addEventListener("keydown", e => {
-  if (!P || /input|textarea|select/i.test(document.activeElement.tagName)) return;
-  if (e.code === "Space") { e.preventDefault(); playing ? pause() : play(); }
-  if (e.code === "ArrowRight") { e.preventDefault(); scrub(curT + 1 / (P.fps || 30)); }
-  if (e.code === "ArrowLeft") { e.preventDefault(); scrub(curT - 1 / (P.fps || 30)); }
+$("#btnBack").onclick = () => { if (playing) pause(); scrub(curT - 1); };
+$("#btnFwd").onclick = () => { if (playing) pause(); scrub(curT + 1); };
+$("#btnSave").onclick = save; $("#btnExport").onclick = exportMp4; $("#btnCancel").onclick = () => cancelExport = true;
+$("#btnHelp").onclick = showHelp;
+const drop = $("#drop");
+["dragenter", "dragover"].forEach(ev => window.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => window.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+window.addEventListener("drop", async e => {
+  const items = [...(e.dataTransfer.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!items.length) return; dirHandle = null; status("Reading project…", true);
+  const all = (await Promise.all(items.map(it => walkEntry(it)))).flat(); openList(all);
 });
-// ?project=<url of a folder served over http> — load without picking (also used for automated checks)
+window.addEventListener("keydown", e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === "s") { e.preventDefault(); save(); return; }
+  if (!P || exporting || /input|textarea|select/i.test(document.activeElement.tagName)) return;
+  const fps = P.fps || 30;
+  if (e.code === "Space") { e.preventDefault(); playing ? pause() : play(); }
+  else if (e.code === "ArrowRight") { e.preventDefault(); if (playing) pause(); scrub(curT + (e.shiftKey ? 1 : 1 / fps)); }
+  else if (e.code === "ArrowLeft") { e.preventDefault(); if (playing) pause(); scrub(curT - (e.shiftKey ? 1 : 1 / fps)); }
+  else if ((e.code === "Delete" || e.code === "Backspace") && sel) { e.preventDefault(); arrOf(sel.kind).splice(sel.idx, 1); sel = null; markDirty(); buildTimeline(); renderPane(); scrub(curT); }
+  else if (e.key === "=" || e.key === "+") { $("#zoom").value = Math.min(260, pps * 1.25); $("#zoom").oninput({ target: $("#zoom") }); }
+  else if (e.key === "-") { $("#zoom").value = Math.max(20, pps / 1.25); $("#zoom").oninput({ target: $("#zoom") }); }
+});
+window.addEventListener("resize", () => { if (P) buildTimeline(); });
+renderPane();
+// ?project=<folder url> loads a project served over http (used for automated renders)
 (async () => {
-  const q = new URLSearchParams(location.search).get("project");
-  if (!q) return;
+  const q = new URLSearchParams(location.search).get("project"); if (!q) return;
   const base = q.endsWith("/") ? q : q + "/";
   const proj = await (await fetch(base + "project.json")).json();
   await loadProject(proj, r => base + r);
   window.__ready = true;
 })();
-window.__api = { get P() { return P; }, render, seekAll, scrub, compiled: () => compiled };
+window.__api = { get P() { return P; }, render, seekAll, scrub, compiled: () => compiled, exportMp4 };
+
 </script>
 </body>
 </html>
