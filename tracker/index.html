@@ -1,168 +1,288 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Tracker | Speed Creators</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 <style>
-:root{--bg:#0e0f12;--card:#16181d;--line:#262a33;--tx:#e8eaee;--mu:#8b93a1;--ac:#4f8cff;--g:#3ecf8e;--o:#f5a524;--r:#f0616d}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,Segoe UI,Inter,Roboto,sans-serif}
-.wrap{max-width:1280px;margin:0 auto;padding:20px}
-h1{font-size:20px;margin:0}h2{font-size:15px;margin:0 0 10px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.muted{color:var(--mu);font-size:12px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-select,input,button{background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font:inherit}
-button{cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:#fff}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
-.k{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
-.k b{display:block;font-size:24px;margin-top:2px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
-@media(max-width:900px){.grid2{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
-.ch{position:relative;height:240px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--mu);font-weight:500;font-size:12px;position:sticky;top:0;background:var(--card)}
-.sc{max-height:520px;overflow:auto}
-.tag{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;border:1px solid var(--line);color:var(--mu)}
-.t1{color:var(--ac);border-color:#2a4a85}.t2{color:var(--g);border-color:#1f6b4b}.t3{color:var(--o);border-color:#7a5416}
-td select{padding:3px 6px;font-size:12px}
-.login{max-width:380px;margin:12vh auto;text-align:center}.login input{width:100%;margin:12px 0}
-.split{display:flex;gap:6px;align-items:center}
-.dim{opacity:.5}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px}.cl{text-align:center}.cd{background:#0e0f12;border:1px solid var(--line);border-radius:8px;padding:6px;min-height:44px;cursor:pointer;display:flex;justify-content:space-between;transition:.15s}.cd:hover{border-color:var(--ac)}.cd.sel{border-color:var(--ac);background:#1a2a4a;box-shadow:inset 0 0 0 1px var(--ac)}.cd b{background:var(--ac);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;align-self:center}
-body{background:radial-gradient(1200px 600px at 10% -10%,#16264a 0%,transparent 60%),radial-gradient(900px 500px at 100% 0,#1d1440 0%,transparent 55%),#0b0c10;background-attachment:fixed}
-.wrap{max-width:1320px;padding:28px 24px}
-h1{font-size:24px;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#9db8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);font-weight:600}
-.card,.k{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 30px rgba(0,0,0,.35);border-radius:16px}
-.k{padding:14px 16px;transition:transform .15s}.k:hover{transform:translateY(-2px)}
-.k b{font-size:28px;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#b7c6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-button{transition:.15s}button:hover{border-color:var(--ac);background:#1b2540}button.p:hover{background:#3b7bff}
-select,input{outline:none}select:focus,input:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(79,140,255,.2)}
-tbody tr:hover{background:rgba(255,255,255,.03)}
-th{text-transform:uppercase;letter-spacing:.06em;font-size:11px}
-.tag{font-weight:600}
-</style></head><body><div class="wrap">
-<div id="login" class="login card" style="display:none"><h1>Sales Calls</h1><p class="muted">Enter your email. A sign-in link will be sent to it.</p>
-<input id="em" type="email" placeholder="you@company.com"><button class="p" id="send" style="width:100%">Send sign-in link</button><p id="lmsg" class="muted"></p></div>
+:root{--bg:#07080c;--s1:rgba(255,255,255,.04);--s2:rgba(255,255,255,.07);--bd:rgba(255,255,255,.09);--tx:#eef0f6;--mu:#8d95a6;--ac:#6aa1ff;--ac2:#8b5cf6;--g:#34d399;--o:#fbbf24;--r:#f87171}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 "Inter Variable",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(900px 500px at 8% -10%,rgba(106,161,255,.16),transparent 60%),radial-gradient(800px 500px at 100% 0,rgba(139,92,246,.14),transparent 55%);pointer-events:none;z-index:0}
+.muted{color:var(--mu);font-size:12px}.sp{flex:1}.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.split{display:flex;gap:8px;align-items:center}
+h1{margin:0;font-size:22px;letter-spacing:-.02em}h2{margin:0 0 12px;font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mu);font-weight:600;display:flex;align-items:center;gap:8px}
+.cnt{background:var(--s2);border-radius:99px;padding:0 8px;font-size:11px;color:var(--tx)}
+select,input,textarea,button{font:inherit;color:var(--tx);background:var(--s1);border:1px solid var(--bd);border-radius:10px;padding:7px 11px;outline:none;transition:.15s}
+textarea{width:100%;resize:vertical}
+select:focus,input:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px rgba(106,161,255,.18)}
+button{cursor:pointer}.btn:hover{background:var(--s2);border-color:rgba(255,255,255,.18)}
+.btn.p{background:linear-gradient(135deg,var(--ac),var(--ac2));border:0;color:#fff;font-weight:600;box-shadow:0 6px 20px rgba(106,161,255,.3)}.btn.p:hover{filter:brightness(1.1)}
+.btn.g{background:transparent}
+.hdr{position:sticky;top:0;z-index:30;backdrop-filter:blur(16px);background:rgba(7,8,12,.72);border-bottom:1px solid var(--bd)}
+.hin{max-width:1360px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:16px}
+.mark{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 4px 18px rgba(106,161,255,.45)}
+.tabs,.seg{display:flex;gap:3px;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:3px}
+.tab,.sg{padding:6px 14px;border:0;border-radius:9px;background:transparent;color:var(--mu);font-weight:500}
+.tab.on,.sg.on{background:var(--s2);color:var(--tx);box-shadow:0 1px 0 rgba(255,255,255,.07) inset}
+.sync{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--bd);color:var(--mu);display:flex;align-items:center;gap:6px}
+.sync i{width:7px;height:7px;border-radius:50%;background:var(--mu)}.sync.ok i{background:var(--g);box-shadow:0 0 8px var(--g)}.sync.ok{color:var(--g)}.sync.warn i{background:var(--o)}.sync.warn{color:var(--o)}
+.wrap{position:relative;z-index:1;max-width:1360px;margin:0 auto;padding:22px 24px 60px}
+.fb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.tg{display:flex;gap:6px;align-items:center;color:var(--mu);font-size:13px;cursor:pointer}.tg input{width:auto}
+.rw{position:relative}.pop{display:none;position:absolute;right:0;top:44px;width:330px;z-index:20;background:#0f1117;border:1px solid var(--bd);border-radius:16px;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.6)}.pop.on{display:block}
+.pop .bar{margin-bottom:8px}.pop button{padding:4px 9px;font-size:12px}.pop input[type=date]{width:calc(50% - 4px);padding:5px 8px}
+.nav{justify-content:space-between;margin:8px 0}.nav button{padding:3px 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}.cl{text-align:center;font-size:11px}
+.cd{border:1px solid var(--bd);border-radius:8px;min-height:40px;padding:4px 5px;cursor:pointer;display:flex;justify-content:space-between;font-size:12px;transition:.12s;background:var(--s1)}.cd:hover{border-color:var(--ac)}
+.cd.sel{background:rgba(106,161,255,.18);border-color:var(--ac)}.cd.td{box-shadow:inset 0 -2px 0 var(--ac2)}.cd b{background:var(--ac);color:#fff;border-radius:99px;padding:0 6px;font-size:11px;align-self:center}
+.card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--bd);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.k{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--bd);border-radius:16px;padding:15px 17px;transition:.18s;position:relative;overflow:hidden}
+.k:hover{transform:translateY(-3px);border-color:rgba(106,161,255,.4)}.k.click{cursor:pointer}
+.k b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;margin:2px 0;background:linear-gradient(180deg,#fff,#b8c8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chip{font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px}.up{background:rgba(52,211,153,.14);color:var(--g)}.dn{background:rgba(248,113,113,.14);color:var(--r)}.fl{background:var(--s2);color:var(--mu)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:1.1fr 1.4fr 1fr;gap:16px}
+@media(max-width:1000px){.g2,.g3{grid-template-columns:1fr}}
+.ch{position:relative;height:250px}
+.fn .row{margin:10px 0}.fn .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}.fn .tr{height:12px;background:var(--s1);border-radius:99px;overflow:hidden}.fn .fi{height:12px;border-radius:99px;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.hm{display:grid;grid-template-columns:34px repeat(17,1fr);gap:3px;font-size:10px;color:var(--mu)}.hm div{min-height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center}
+.soon .it{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer}.soon .it:last-child{border:0}.soon .it:hover .nm{color:var(--ac)}
+.bw{display:flex;gap:8px;align-items:center;margin:9px 0}.bw .bt{flex:1;height:9px;background:var(--s1);border-radius:99px;overflow:hidden}.bw .bf{height:9px;background:linear-gradient(90deg,var(--ac),var(--ac2));border-radius:99px;transition:width .7s}
+.tw{overflow:auto;max-height:600px;border-radius:12px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{position:sticky;top:0;background:#0d0f15;color:var(--mu);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;z-index:1}
+tbody tr{cursor:pointer;transition:.12s}tbody tr:hover{background:var(--s1)}.dim{opacity:.45}.nm{font-weight:600}
+td select,td input:not([type=checkbox]){padding:4px 8px;font-size:12px;max-width:150px}td input[type=number]{width:90px}td input[type=checkbox]{width:16px;height:16px}
+select[data-v=Closed]{color:var(--g);background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.4)}
+select[data-v=No-show]{color:var(--r);background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.4)}
+select[data-v=Showed]{color:var(--ac);background:rgba(106,161,255,.12);border-color:rgba(106,161,255,.4)}
+select[data-v="Follow-up booked"]{color:var(--o);background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.4)}
+.tag{display:inline-block;padding:1px 9px;border-radius:99px;font-size:11px;font-weight:600;border:1px solid var(--bd);color:var(--mu)}
+.s1{color:var(--ac);border-color:rgba(106,161,255,.4);background:rgba(106,161,255,.1)}.s2{color:var(--g);border-color:rgba(52,211,153,.4);background:rgba(52,211,153,.1)}.s3{color:var(--o);border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}
+.empty{padding:30px;text-align:center;color:var(--mu)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.2s;z-index:40}.ov.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;right:0;height:100%;width:min(500px,100%);transform:translateX(105%);transition:.3s cubic-bezier(.2,.8,.2,1);background:#0c0e14;border-left:1px solid var(--bd);z-index:50;padding:24px;overflow:auto}.dr.on{transform:none}
+.dr h3{margin:0 0 2px;font-size:20px;letter-spacing:-.02em}.fld{margin:14px 0}.fld>label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu);margin-bottom:5px;font-weight:600}.fld select,.fld input:not([type=checkbox]){width:100%}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd)}.frow:last-child{border:0}
+.ic{padding:4px 9px;font-size:12px}.ic.bad:hover{color:var(--r);border-color:var(--r)}
+.addf{display:grid;grid-template-columns:1fr 130px;gap:8px;margin-top:14px}.addf textarea,.addf button{grid-column:1/-1}
+.login{position:relative;z-index:1;max-width:400px;margin:14vh auto;text-align:center;padding:34px}.login .mark{margin:0 auto 14px;width:44px;height:44px;border-radius:14px}.login input{width:100%;margin:16px 0 10px;padding:11px 14px}.login button{width:100%;padding:11px}
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:90;align-items:center}
+.toast{background:#151823;border:1px solid var(--bd);padding:8px 16px;border-radius:99px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:ti .25s}.toast.bad{border-color:var(--r);color:var(--r)}.toast.out{opacity:0;transition:.4s}
+@keyframes ti{from{opacity:0;transform:translateY(10px)}}
+</style></head><body>
+<div id="login" class="login card" style="display:none"><div class="mark"></div><h1>Tracker</h1><p class="muted">Enter your email. A sign-in link will be sent to it.</p>
+<input id="em" type="email" placeholder="you@company.com"><button class="btn p" id="send">Send sign-in link</button><p id="lmsg" class="muted"></p></div>
 <div id="app" style="display:none">
-<div class="top"><div><h1>Sales Calls</h1><div class="muted" id="meta"></div></div>
-<div class="bar"><select id="fcat"><option>Sales</option><option>All</option><option>Client</option><option>Hiring</option><option>Partner / vendor</option></select>
-<select id="foff"><option>All offers</option></select><input id="fq" placeholder="Search lead"><label class="muted"><input type="checkbox" id="fcx"> show cancelled</label>
-<button id="rf">Refresh</button><button id="lo">Sign out</button></div></div>
-<div class="card"><div class="split" style="justify-content:space-between;flex-wrap:wrap"><div class="bar"><b>Date range</b><input type="date" id="rf1"><input type="date" id="rt1"><button data-p="7">Last 7d</button><button data-p="30">Last 30d</button><button data-p="m">This month</button><button data-p="pm">Last month</button><button data-p="all">All</button></div><div class="bar"><button id="cp">&lt;</button><b id="cm"></b><button id="cn">&gt;</button></div></div><div id="cal" class="cal"></div><div class="muted" id="rl" style="margin-top:6px"></div></div>
-<div class="kpis" id="kpis"></div>
-<div class="grid2"><div class="card"><h2>Calls per week (by call date)</h2><div class="ch"><canvas id="c1"></canvas></div></div>
-<div class="card"><h2>New first calls booked per week (by booking date)</h2><div class="ch"><canvas id="c2"></canvas></div></div></div>
-<div class="grid2"><div class="card"><h2>By offer</h2><div id="boff"></div></div><div class="card"><h2>By booking method</h2><div id="bvia"></div></div></div>
-<div class="card"><h2>Upcoming</h2><div class="sc" id="up"></div></div>
-<div class="card"><h2>Past</h2><div class="sc" id="past"></div></div>
-</div></div>
+<header class="hdr"><div class="hin"><div class="logo"><span class="mark"></span>Tracker</div>
+<nav class="tabs"><button class="tab" data-t="overview">Overview</button><button class="tab" data-t="calls">Calls</button><button class="tab" data-t="settings">Customize</button></nav>
+<div class="sp"></div><span id="sync" class="sync"><i></i><span></span></span><button class="btn" id="csvBtn">Export</button><button class="btn p" id="addBtn">+ Add call</button><button class="btn g" id="lo">Sign out</button></div></header>
+<main class="wrap">
+<div id="fb" class="fb"><div class="seg" id="seg"></div><select id="foff"></select><input id="fq" placeholder="Search leads   ( / )"><label class="tg"><input type="checkbox" id="cxT"> Cancelled</label><div class="sp"></div>
+<div class="rw"><button class="btn" id="rangeBtn"></button><div id="pop" class="pop">
+<div class="bar"><button class="btn" data-p="7">7d</button><button class="btn" data-p="30">30d</button><button class="btn" data-p="m">This month</button><button class="btn" data-p="pm">Last month</button><button class="btn" data-p="all">All time</button></div>
+<div class="bar"><input type="date" id="rf1"><input type="date" id="rt1"></div>
+<div class="split nav"><button class="btn" id="cp">&lsaquo;</button><b id="cm"></b><button class="btn" id="cn">&rsaquo;</button></div>
+<div class="cal" id="cal"></div><div class="muted" id="rl" style="margin-top:8px"></div></div></div></div>
+<section id="v-overview"><div class="kpis" id="kp"></div>
+<div class="g2"><div class="card"><h2>Calls per week</h2><div class="ch"><canvas id="c1"></canvas></div></div><div class="card"><h2>First calls booked per week</h2><div class="ch"><canvas id="c2"></canvas></div></div></div>
+<div class="g3"><div class="card fn"><h2>Funnel (unique leads)</h2><div id="fun"></div></div><div class="card"><h2>Best call times (ET)</h2><div id="hm"></div></div><div class="card soon"><h2>Coming up</h2><div id="soon"></div></div></div>
+<div class="g2"><div class="card"><h2>By offer</h2><div id="boff"></div></div><div class="card"><h2>By booking method</h2><div id="bvia"></div></div></div></section>
+<section id="v-calls"><div class="card"><h2>Upcoming <span class="cnt" id="upn"></span></h2><div class="tw" id="up"></div></div>
+<div class="card"><div class="split" style="justify-content:space-between"><h2>Past <span class="cnt" id="pastn"></span></h2><label class="tg"><input type="checkbox" id="needsT"> Needs outcome only</label></div><div class="tw" id="past"></div></div></section>
+<section id="v-settings"><div class="g2"><div class="card"><h2>Custom fields</h2><p class="muted">Add any column you want (notes, budget, niche, objection...). It appears in the Calls tables and in each call's side panel, and is saved per call.</p>
+<div id="flist"></div><div class="addf"><input id="nf_label" placeholder="Field name, e.g. Budget"><select id="nf_type"><option value="text">Text</option><option value="number">Number</option><option value="select">Dropdown</option><option value="checkbox">Checkbox</option><option value="date">Date</option></select><textarea id="nf_opts" rows="2" placeholder="Dropdown options, comma separated (only for Dropdown)"></textarea><button class="btn p" id="addF">Add field</button></div></div>
+<div class="card"><h2>Dropdown lists</h2><p class="muted">One option per line. Changes apply everywhere right away.</p><div id="lists"></div></div></div></section>
+</main></div>
+<div id="ov" class="ov"></div><aside id="dr" class="dr"></aside><div id="toasts"></div>
 <script>
 const SB_URL="https://kxgbmqxqkkegusxbikxo.supabase.co",SB_KEY="sb_publishable_oHVHIKTOlRgGZ_Eb8QS85Q_t1A3qLHH";
 const sb=supabase.createClient(SB_URL,SB_KEY);
-const OUT=["","Showed","No-show","Rescheduled","Cancelled","Closed","Follow-up booked","Not a fit"];
-const SRC=["","Loom email","Instagram DM","Ads","Referral","Other"];
-let rows=[],charts={},loading=false;
 const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DEF={outcomes:["Showed","No-show","Rescheduled","Cancelled","Closed","Follow-up booked","Not a fit"],sources:["Loom email","Instagram DM","Ads","Referral","Other"],stages:["First call","Follow-up","Gameplan"],offers:["Speed Creators","Health care in a box"]};
+const CATS=["Sales","All","Client","Hiring","Partner / vendor"];
+const S={rows:[],fields:[],cfg:JSON.parse(JSON.stringify(DEF)),sync:null,tab:"overview",rf:null,rt:null,picking:false,pop:false,cmo:(()=>{const d=new Date();d.setDate(1);d.setHours(0,0,0,0);return d})(),cat:"Sales",offer:"All offers",q:"",cx:false,needs:false,drawer:null,prev:{},ch:{},loaded:false,busy:false};
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const P=k=>{const a=k.split("-");return new Date(+a[0],+a[1]-1,+a[2])};
+const dk=s=>ymd(new Date(s));
+const wk=s=>{const x=new Date(s);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const fdt=s=>new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+const fday=k=>P(k).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
+const money=n=>"$"+Math.round(n).toLocaleString();
+const inR=(s,a,b)=>{if(!a&&!b)return true;const k=dk(s);return(!a||k>=a)&&(!b||k<=b)};
+const lead=r=>(r.lead_email||r.lead_name||r.id).toLowerCase();
+function toast(t,bad){const d=document.createElement("div");d.className="toast"+(bad?" bad":"");d.textContent=t;$("toasts").appendChild(d);setTimeout(()=>d.classList.add("out"),1800);setTimeout(()=>d.remove(),2300)}
 function show(a){$("login").style.display=a?"none":"block";$("app").style.display=a?"block":"none"}
 async function load(){
- if(loading)return;loading=true;
- const {data,error}=await sb.from("sales_calls").select("*").order("start_utc",{ascending:true}).limit(2000);
- loading=false;
- if(error){alert(error.message);return}
- rows=data||[];show(true);
- const offs=[...new Set(rows.map(r=>r.offer).filter(Boolean))];
- const cur=$("foff").value;$("foff").innerHTML="<option>All offers</option>"+offs.map(o=>`<option>${esc(o)}</option>`).join("");$("foff").value=offs.includes(cur)?cur:"All offers";
- if(!rows.length)$("meta").textContent="No rows visible. This account is not on the allowed list.";
- render();
+ if(S.busy)return;S.busy=true;
+ const [a,b,c]=await Promise.all([sb.from("sales_calls").select("*").order("start_utc",{ascending:true}).limit(5000),sb.from("field_defs").select("*").order("position",{ascending:true}),sb.from("settings").select("*")]);
+ S.busy=false;
+ if(a.error){toast(a.error.message,1);return}
+ S.rows=a.data||[];S.fields=b.data||[];S.cfg=JSON.parse(JSON.stringify(DEF));S.sync=null;
+ (c.data||[]).forEach(s=>{if(s.key==="last_sync")S.sync=s.value;else if(Array.isArray(s.value))S.cfg[s.key]=s.value});
+ const first=!S.loaded;S.loaded=true;show(true);render();
+ if(first)sb.channel("rt").on("postgres_changes",{event:"*",schema:"public",table:"sales_calls"},()=>{clearTimeout(S.lt);S.lt=setTimeout(load,500)}).subscribe();
 }
-function filt(nr){
- const c=$("fcat").value,o=$("foff").value,q=$("fq").value.toLowerCase(),x=$("fcx").checked;
- return rows.filter(r=>(c==="All"||r.category===c)&&(o==="All offers"||r.offer===o)&&(x||!r.cancelled)&&(nr||inR(r.start_utc))&&(!q||((r.lead_name||"")+" "+(r.lead_email||"")+" "+(r.title||"")).toLowerCase().includes(q)));
-}
-const fd=d=>new Date(d).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"});
-function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function wk(s){const x=new Date(s);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
-function leadKey(r){return (r.lead_email||r.lead_name||r.id).toLowerCase()}
-let rf=null,rt=null,picking=false,cmo=new Date();cmo.setDate(1);cmo.setHours(0,0,0,0);
-const dk=d=>ymd(new Date(d));
-function inR(s){if(!rf&&!rt)return true;const k=dk(s);return (!rf||k>=rf)&&(!rt||k<=rt)}
-function setR(a,b){rf=a||null;rt=b||null;if(rf&&rt&&rf>rt){const t=rf;rf=rt;rt=t}$("rf1").value=rf||"";$("rt1").value=rt||"";render()}
+function base(){const q=S.q.toLowerCase();return S.rows.filter(r=>(S.cat==="All"||r.category===S.cat)&&(S.offer==="All offers"||r.offer===S.offer)&&(S.cx||!r.cancelled)&&(!q||((r.lead_name||"")+" "+(r.lead_email||"")+" "+(r.title||"")+" "+(r.notes||"")).toLowerCase().includes(q)))}
+const BUILT=[{k:"outcome",label:"Outcome",type:"select",o:()=>S.cfg.outcomes,past:1},{k:"source",label:"Source",type:"select",o:()=>S.cfg.sources},{k:"deal_value",label:"Deal $",type:"number",past:1}];
+const cols=()=>BUILT.concat(S.fields.filter(f=>f.visible).map(f=>({k:f.key,label:f.label,type:f.type,o:()=>f.options||[],c:1})));
+const val=(r,c)=>c.c?(r.custom||{})[c.k]:r[c.k];
+function ctl(r,c){const v=val(r,c),a=' data-id="'+esc(r.id)+'" data-k="'+esc(c.k)+'" data-c="'+(c.c?1:0)+'"';
+ if(c.type==="select"){let o=c.o();if(v&&!o.includes(v))o=o.concat(v);return '<select'+a+' data-v="'+esc(v||"")+'"><option value=""></option>'+o.map(x=>'<option'+(x===v?" selected":"")+'>'+esc(x)+'</option>').join("")+'</select>'}
+ if(c.type==="checkbox")return '<input type="checkbox"'+a+(v?" checked":"")+'>';
+ if(c.type==="textarea")return '<textarea'+a+' rows="4">'+esc(v)+'</textarea>';
+ return '<input type="'+(c.type==="number"?"number":c.type==="date"?"date":"text")+'"'+a+' value="'+esc(v)+'">'}
+document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.k||!t.dataset.id)return;
+ const v=t.type==="checkbox"?t.checked:t.type==="number"?(t.value===""?null:+t.value):t.value;
+ const r=S.rows.find(x=>x.id===t.dataset.id);if(!r)return;
+ upd(r.id,t.dataset.c==="1"?{custom:Object.assign({},r.custom,{[t.dataset.k]:v})}:{[t.dataset.k]:v})});
+async function upd(id,p){const r=S.rows.find(x=>x.id===id);if(!r)return;const old={};Object.keys(p).forEach(k=>old[k]=r[k]);Object.assign(r,p);render();
+ const {error}=await sb.from("sales_calls").update(Object.assign({},p,{updated_at:new Date().toISOString()})).eq("id",id);
+ if(error){Object.assign(r,old);render();toast(error.message,1)}else toast("Saved")}
+function render(){if(!S.loaded)return;
+ document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===S.tab));
+ ["overview","calls","settings"].forEach(t=>$("v-"+t).style.display=S.tab===t?"block":"none");
+ $("fb").style.display=S.tab==="settings"?"none":"flex";
+ bar();syncPill();
+ if(S.tab==="overview")overview();else if(S.tab==="calls")calls();else settings()}
+function bar(){
+ $("seg").innerHTML=CATS.map(c=>'<button class="sg'+(S.cat===c?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c==="Partner / vendor"?"Vendor":c)+'</button>').join("");
+ const offs=[...new Set(S.cfg.offers.concat(S.rows.map(r=>r.offer).filter(Boolean)))];
+ $("foff").innerHTML="<option>All offers</option>"+offs.map(o=>"<option>"+esc(o)+"</option>").join("");$("foff").value=S.offer;
+ $("cxT").checked=S.cx;$("needsT").checked=S.needs;
+ $("rangeBtn").textContent=(S.rf||S.rt)?"📅  "+(S.rf?fday(S.rf):"start")+(S.rf===S.rt?"":" to "+(S.rt?fday(S.rt):"end")):"📅  All time";
+ $("pop").classList.toggle("on",S.pop);if(S.pop)cal()}
+function syncPill(){const el=$("sync"),t=el.lastChild;let cls="sync",txt="Auto-sync not connected";
+ if(S.sync&&S.sync.at){const m=Math.round((Date.now()-new Date(S.sync.at))/6e4);if(m<=15){cls+=" ok";txt="Live, synced "+(m<1?"just now":m+"m ago")}else{cls+=" warn";txt="Sync stale ("+m+"m)"}}
+ el.className=cls;t.textContent=txt}
+function setR(a,b){S.rf=a||null;S.rt=b||null;if(S.rf&&S.rt&&S.rf>S.rt){const t=S.rf;S.rf=S.rt;S.rt=t}$("rf1").value=S.rf||"";$("rt1").value=S.rt||"";render()}
 function cal(){
- const all=filt(true).filter(r=>!r.cancelled),m={};all.forEach(r=>{const k=dk(r.start_utc);m[k]=(m[k]||0)+1});
- const y=cmo.getFullYear(),mo=cmo.getMonth(),first=new Date(y,mo,1),lead=(first.getDay()+6)%7,dim=new Date(y,mo+1,0).getDate();
+ const m={};base().filter(r=>!r.cancelled).forEach(r=>{const k=dk(r.start_utc);m[k]=(m[k]||0)+1});
+ const y=S.cmo.getFullYear(),mo=S.cmo.getMonth(),first=new Date(y,mo,1),lead_=(first.getDay()+6)%7,dim=new Date(y,mo+1,0).getDate(),td=ymd(new Date());
  $("cm").textContent=first.toLocaleString([], {month:"long",year:"numeric"});
- let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>'<div class="cl muted">'+d+'</div>').join("");
- for(let i=0;i<lead;i++)h+='<div></div>';
- for(let d=1;d<=dim;d++){const k=ymd(new Date(y,mo,d)),n=m[k]||0,sel=(rf&&rt&&k>=rf&&k<=rt)||k===rf;h+='<div class="cd'+(sel?' sel':'')+'" data-d="'+k+'"><span>'+d+'</span>'+(n?'<b>'+n+'</b>':'')+'</div>'}
+ let h=["M","T","W","T","F","S","S"].map(d=>'<div class="cl muted">'+d+'</div>').join("");
+ for(let i=0;i<lead_;i++)h+="<div></div>";
+ for(let d=1;d<=dim;d++){const k=ymd(new Date(y,mo,d)),n=m[k]||0,sel=(S.rf&&S.rt&&k>=S.rf&&k<=S.rt)||k===S.rf;h+='<div class="cd'+(sel?" sel":"")+(k===td?" td":"")+'" data-d="'+k+'"><span>'+d+"</span>"+(n?"<b>"+n+"</b>":"")+"</div>"}
  $("cal").innerHTML=h;
- document.querySelectorAll(".cd").forEach(c=>c.onclick=()=>{const k=c.dataset.d;if(picking){picking=false;setR(rf,k)}else{picking=true;setR(k,k)}});
- $("rl").textContent=(rf||rt)?"Range: "+(rf||"start")+" to "+(rt||"end")+". Numbers on days are calls scheduled. Click a day, then another day, to change the range.":"Showing all dates. Click a day, then another day, to set a range.";
-}
-function render(){
- const f=filt(),now=new Date(),live=f.filter(r=>!r.cancelled);
+ $("rl").textContent=(S.rf||S.rt)?"Numbers on days are calls scheduled. Click a day, then another, to change the range.":"Click a day, then another day, to pick a range."}
+function countUp(){document.querySelectorAll("[data-to]").forEach(el=>{const key=el.dataset.key,to=+el.dataset.to,from=S.prev[key]!=null?S.prev[key]:0,f=el.dataset.f;S.prev[key]=to;
+ const fm=v=>f==="pct"?Math.round(v)+"%":f==="money"?money(v):f==="d1"?v.toFixed(1):Math.round(v);
+ if(from===to){el.textContent=fm(to);return}
+ const t0=performance.now(),step=t=>{const p=Math.min(1,(t-t0)/600),e=1-Math.pow(1-p,3);el.textContent=fm(from+(to-from)*e);if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+function chip(cur,prev){if(prev==null)return "";const d=cur-prev;if(!d)return '<span class="chip fl">no change</span>';const p=prev?Math.round(Math.abs(d)/prev*100)+"%":"new";return '<span class="chip '+(d>0?"up":"dn")+'">'+(d>0?"&#9650; ":"&#9660; ")+p+"</span>"}
+function overview(){
+ const b=base(),live=b.filter(r=>!r.cancelled&&inR(r.start_utc,S.rf,S.rt)),now=new Date();
  const up=live.filter(r=>new Date(r.start_utc)>=now),past=live.filter(r=>new Date(r.start_utc)<now);
- const leads=new Set(live.map(leadKey)),firsts=live.filter(r=>r.stage==="First call"),fu=live.filter(r=>r.stage==="Follow-up"||r.stage==="Gameplan");
- const firstLeads=new Set(firsts.map(leadKey)),fuLeads=new Set(fu.map(leadKey));
- const both=[...firstLeads].filter(k=>fuLeads.has(k)).length;
- const lt=firsts.map(r=>+r.lead_time_days).filter(v=>!isNaN(v)),avg=lt.length?(lt.reduce((a,b)=>a+b,0)/lt.length):0;
- const sh=past.filter(r=>r.outcome==="Showed"||r.outcome==="Closed"||r.outcome==="Follow-up booked").length,ns=past.filter(r=>r.outcome==="No-show").length;
- const tr=past.filter(r=>r.outcome).length;
- const bookedN=filt(true).filter(r=>r.stage==="First call"&&!r.cancelled&&r.booked_at_utc&&inR(r.booked_at_utc)).length;
- const closes=live.filter(r=>r.outcome==="Closed"),rev=closes.reduce((a,r)=>a+(+r.deal_value||0),0);
- const K=[["Total calls",live.length],["Unique leads",leads.size],["First calls",firsts.length],["Follow-up calls",fu.length],["First to follow-up",firstLeads.size?Math.round(both/firstLeads.size*100)+"%":"n/a"],["Upcoming",up.length],["Avg days booked ahead",avg.toFixed(1)],["Show rate",(sh+ns)?Math.round(sh/(sh+ns)*100)+"%":"n/a"],["Outcomes logged",tr+" / "+past.length],["First calls booked in range",bookedN],["Closes",closes.length],["Close rate (of leads)",leads.size?(closes.length/leads.size*100).toFixed(1)+"%":"n/a"],["Revenue closed","$"+rev.toLocaleString()]];
- $("kpis").innerHTML=K.map(k=>`<div class="k"><span class="muted">${k[0]}</span><b>${k[1]}</b></div>`).join("");
- $("meta").textContent=`${rows.length} calls in database. Times shown in ${Intl.DateTimeFormat().resolvedOptions().timeZone}.`;
- // charts
- const end=new Date(now.getTime()+70*864e5),all=live.filter(r=>new Date(r.start_utc)<=end);
- const bk=firsts.filter(r=>r.booked_at_utc);
- let mn=all.length?wk(all[0].start_utc):wk(now);for(const r of bk){const w=wk(r.booked_at_utc);if(w<mn)mn=w}
+ const firsts=live.filter(r=>r.stage==="First call"),fu=live.filter(r=>r.stage==="Follow-up"||r.stage==="Gameplan");
+ const leads=new Set(live.map(lead)),fl=new Set(firsts.map(lead)),ul=new Set(fu.map(lead));
+ const closes=live.filter(r=>r.outcome==="Closed"),cl=new Set(closes.map(lead)),rev=closes.reduce((a,r)=>a+(+r.deal_value||0),0);
+ const lt=firsts.map(r=>+r.lead_time_days).filter(v=>!isNaN(v)),avg=lt.length?lt.reduce((a,c)=>a+c,0)/lt.length:0;
+ const sh=past.filter(r=>["Showed","Closed","Follow-up booked"].includes(r.outcome)).length,ns=past.filter(r=>r.outcome==="No-show").length;
+ const booked=b.filter(r=>!r.cancelled&&r.stage==="First call"&&r.booked_at_utc&&inR(r.booked_at_utc,S.rf,S.rt)).length;
+ const needs=past.filter(r=>!r.outcome).length;
+ let pv=null;if(S.rf&&S.rt){const n=Math.round((P(S.rt)-P(S.rf))/864e5)+1,pe=P(S.rf);pe.setDate(pe.getDate()-1);const ps=P(S.rf);ps.setDate(ps.getDate()-n);const A=ymd(ps),B=ymd(pe),pl=b.filter(r=>!r.cancelled&&inR(r.start_utc,A,B)),pc=pl.filter(r=>r.outcome==="Closed");pv={calls:pl.length,firsts:pl.filter(r=>r.stage==="First call").length,closes:pc.length,rev:pc.reduce((a,r)=>a+(+r.deal_value||0),0)}}
+ const K=[["calls","Calls",live.length,"n",pv&&pv.calls],["leads","Unique leads",leads.size,"n"],["firsts","First calls",firsts.length,"n",pv&&pv.firsts],["fu","Follow-up calls",fu.length,"n"],["up","Upcoming",up.length,"n"],["booked","First calls booked",booked,"n"],["lt","Avg days booked ahead",avg,"d1"],
+  ["show","Show rate",(sh+ns)?sh/(sh+ns)*100:null,"pct"],["closes","Closes",closes.length,"n",pv&&pv.closes],["cr","Close rate (leads)",leads.size?cl.size/leads.size*100:null,"pct"],["rev","Revenue closed",rev,"money",pv&&pv.rev],["needs","Needs outcome",needs,"n"]];
+ $("kp").innerHTML=K.map(k=>'<div class="k'+(k[0]==="needs"?" click":"")+'"'+(k[0]==="needs"?' data-go="needs"':"")+'><span class="muted">'+k[1]+"</span><b "+(k[2]==null?">n/a":'data-key="'+k[0]+'" data-to="'+k[2]+'" data-f="'+k[3]+'">0')+"</b>"+(k[2]!=null?chip(k[2],k[4]):"")+"</div>").join("");
+ countUp();
+ const end=new Date(now.getTime()+70*864e5),all=live.filter(r=>new Date(r.start_utc)<=end),bk=b.filter(r=>!r.cancelled&&r.stage==="First call"&&r.booked_at_utc&&inR(r.booked_at_utc,S.rf,S.rt));
+ let mn=all.length?wk(all[0].start_utc):wk(now);bk.forEach(r=>{const w=wk(r.booked_at_utc);if(w<mn)mn=w});
  const wks=[];for(let d=new Date(mn);d<=wk(end);d.setDate(d.getDate()+7))wks.push(ymd(d));
- const lab=wks.map(w=>w.slice(5));
- const cnt=(arr,fn)=>{const m={};arr.forEach(r=>{const k=ymd(wk(fn(r)));m[k]=(m[k]||0)+1});return wks.map(w=>m[w]||0)};
- const ds=(name,arr,col)=>({label:name,data:cnt(arr,r=>r.start_utc),backgroundColor:col});
- mk("c1",{type:"bar",data:{labels:lab,datasets:[ds("First call",firsts,"#4f8cff"),ds("Follow-up",live.filter(r=>r.stage==="Follow-up"),"#3ecf8e"),ds("Gameplan",live.filter(r=>r.stage==="Gameplan"),"#f5a524")]},options:co(true)});
- mk("c2",{type:"bar",data:{labels:lab,datasets:[{label:"Booked",data:cnt(bk,r=>r.booked_at_utc),backgroundColor:"#4f8cff"}]},options:co(false)});
- grp("boff",live,"offer");grp("bvia",live,"booked_via");
- $("up").innerHTML=tbl(up,false);$("past").innerHTML=tbl(past.slice().reverse(),true);
- document.querySelectorAll("select[data-id]").forEach(s=>s.onchange=async()=>{
-  const patch={[s.dataset.f]:s.value,updated_at:new Date().toISOString()};
-  const {error}=await sb.from("sales_calls").update(patch).eq("id",s.dataset.id);
-  if(error){alert(error.message);return}
-  const r=rows.find(x=>x.id===s.dataset.id);if(r)Object.assign(r,patch);render();
- });
- document.querySelectorAll("input[data-cx]").forEach(s=>s.onchange=async()=>{
-  const {error}=await sb.from("sales_calls").update({cancelled:s.checked,updated_at:new Date().toISOString()}).eq("id",s.dataset.cx);
-  if(error){alert(error.message);return}
-  const r=rows.find(x=>x.id===s.dataset.cx);if(r)r.cancelled=s.checked;render();
- });
- document.querySelectorAll("input[data-dv]").forEach(s=>s.onchange=async()=>{const val=s.value===""?null:+s.value;const {error}=await sb.from("sales_calls").update({deal_value:val,updated_at:new Date().toISOString()}).eq("id",s.dataset.dv);if(error){alert(error.message);return}const r=rows.find(x=>x.id===s.dataset.dv);if(r)r.deal_value=val;render();});
- cal();
-}
-function co(st){return{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#8b93a1"}}},scales:{x:{stacked:st,ticks:{color:"#8b93a1",maxRotation:60},grid:{color:"#262a33"}},y:{stacked:st,beginAtZero:true,ticks:{color:"#8b93a1",precision:0},grid:{color:"#262a33"}}}}}
-function mk(id,cfg){if(charts[id])charts[id].destroy();charts[id]=new Chart($(id),cfg)}
-function grp(id,arr,key){const m={};arr.forEach(r=>{const k=r[key]||"Unknown";m[k]=(m[k]||0)+1});
- const t=arr.length||1;$(id).innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="split" style="margin:6px 0"><span style="width:170px">${esc(k)}</span><div style="flex:1;background:#0e0f12;border-radius:6px;height:10px"><div style="width:${v/t*100}%;background:#4f8cff;height:10px;border-radius:6px"></div></div><b style="width:70px;text-align:right">${v} <span class="muted">${Math.round(v/t*100)}%</span></b></div>`).join("")}
-function opts(list,v){return list.map(o=>`<option value="${esc(o)}"${o===(v||"")?" selected":""}>${esc(o)||"-"}</option>`).join("")}
-function tbl(a,ed){
- if(!a.length)return '<p class="muted">Nothing here.</p>';
- return `<table><thead><tr><th>When</th><th>Lead</th><th>Stage</th><th>Offer</th><th>Via</th><th>Booked ahead</th>${ed?"<th>Outcome</th>":""}<th>Source</th>${ed?"<th>Deal $</th>":""}<th>Cancel</th></tr></thead><tbody>`+a.map(r=>{
-  const t=r.stage==="First call"?"t1":r.stage==="Follow-up"?"t2":"t3";
-  return `<tr class="${r.cancelled?"dim":""}"><td>${fd(r.start_utc)}</td><td>${esc(r.lead_name)}<div class="muted">${esc(r.lead_email)}</div></td><td><span class="tag ${t}">${esc(r.stage)}</span></td><td>${esc(r.offer)}</td><td>${esc(r.booked_via)}</td><td>${r.lead_time_days!=null?(+r.lead_time_days).toFixed(1)+"d":""}</td>${ed?`<td><select data-id="${esc(r.id)}" data-f="outcome">${opts(OUT,r.outcome)}</select></td>`:""}<td><select data-id="${esc(r.id)}" data-f="source">${opts(SRC,r.source)}</select></td>${ed?'<td><input type="number" min="0" style="width:90px" data-dv="'+esc(r.id)+'" value="'+(r.deal_value==null?"":r.deal_value)+'"></td>':""}<td><input type="checkbox" data-cx="${esc(r.id)}"${r.cancelled?" checked":""}></td></tr>`}).join("")+"</tbody></table>"}
-document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const p=b.dataset.p,n=new Date(),t=ymd(n);picking=false;
- if(p==="all")return setR(null,null);
- if(p==="m")return setR(ymd(new Date(n.getFullYear(),n.getMonth(),1)),ymd(new Date(n.getFullYear(),n.getMonth()+1,0)));
- if(p==="pm")return setR(ymd(new Date(n.getFullYear(),n.getMonth()-1,1)),ymd(new Date(n.getFullYear(),n.getMonth(),0)));
- setR(ymd(new Date(n.getTime()-(+p-1)*864e5)),t)});
-$("rf1").onchange=()=>{picking=false;setR($("rf1").value,$("rt1").value||null)};$("rt1").onchange=()=>{picking=false;setR($("rf1").value||null,$("rt1").value)};
-$("cp").onclick=()=>{cmo.setMonth(cmo.getMonth()-1);cal()};$("cn").onclick=()=>{cmo.setMonth(cmo.getMonth()+1);cal()};
-["fcat","foff","fcx"].forEach(i=>$(i).onchange=render);$("fq").oninput=render;$("rf").onclick=load;$("lo").onclick=()=>sb.auth.signOut();
+ const lab=wks.map(w=>fday(w).replace(/, \d+$/,"")),cnt=(arr,fn)=>{const m={};arr.forEach(r=>{const k=ymd(wk(fn(r)));m[k]=(m[k]||0)+1});return wks.map(w=>m[w]||0)};
+ const ds=(n,arr,c)=>({label:n,data:cnt(arr,r=>r.start_utc),backgroundColor:c,borderRadius:6,borderSkipped:false});
+ mk("c1",{type:"bar",data:{labels:lab,datasets:[ds("First call",firsts,"#6aa1ff"),ds("Follow-up",live.filter(r=>r.stage==="Follow-up"),"#34d399"),ds("Gameplan",live.filter(r=>r.stage==="Gameplan"),"#fbbf24")]},options:co(true)});
+ mk("c2",{type:"bar",data:{labels:lab,datasets:[{label:"Booked",data:cnt(bk,r=>r.booked_at_utc),backgroundColor:c=>grad(c),borderRadius:6,borderSkipped:false}]},options:co(false)});
+ const mx=Math.max(fl.size,1),st=[["Leads with a first call",fl.size,null],["Came back for a follow-up",ul.size,fl.size],["Closed",cl.size,ul.size]];
+ $("fun").innerHTML=st.map(s=>'<div class="row"><div class="t"><span>'+s[0]+"</span><b>"+s[1]+(s[2]!=null?' <span class="muted">'+(s[2]?Math.round(s[1]/s[2]*100):0)+"%</span>":"")+'</b></div><div class="tr"><div class="fi" style="width:'+Math.max(2,s[1]/mx*100)+'%"></div></div></div>').join("");
+ heat(live);
+ const nx=b.filter(r=>!r.cancelled&&new Date(r.start_utc)>=now).slice(0,7);
+ $("soon").innerHTML=nx.length?nx.map(r=>{const d=Math.ceil((new Date(r.start_utc)-now)/864e5);return '<div class="it" data-open="'+esc(r.id)+'"><div><div class="nm">'+esc(r.lead_name)+'</div><div class="muted">'+fdt(r.start_utc)+"</div></div><div>"+stag(r.stage)+' <span class="muted">'+(d<=0?"today":"in "+d+"d")+"</span></div></div>"}).join(""):'<div class="empty">Nothing booked.</div>';
+ grp("boff",live,"offer");grp("bvia",live,"booked_via")}
+function heat(live){const f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",weekday:"short",hour:"numeric",hourCycle:"h23"}),D=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],H=[];for(let h=7;h<=23;h++)H.push(h);
+ const m={};let mx=0;live.forEach(r=>{const p={};f.formatToParts(new Date(r.start_utc)).forEach(x=>p[x.type]=x.value);const k=p.weekday+"|"+(+p.hour);m[k]=(m[k]||0)+1;mx=Math.max(mx,m[k])});
+ let h='<div></div>'+H.map(x=>"<div>"+(x%12||12)+(x<12?"a":"p")+"</div>").join("");
+ D.forEach(d=>{h+="<div>"+d+"</div>"+H.map(x=>{const n=m[d+"|"+x]||0;return '<div title="'+d+" "+x+":00 ET, "+n+' calls" style="background:rgba(106,161,255,'+(n?0.15+0.85*n/mx:0.04)+');color:#fff">'+(n||"")+"</div>"}).join("")});
+ $("hm").innerHTML='<div class="hm">'+h+"</div>"}
+function stag(s){return '<span class="tag '+(s==="First call"?"s1":s==="Follow-up"?"s2":"s3")+'">'+esc(s)+"</span>"}
+function grad(c){const a=c.chart.chartArea;if(!a)return "#6aa1ff";const g=c.chart.ctx.createLinearGradient(0,a.top,0,a.bottom);g.addColorStop(0,"#8b5cf6");g.addColorStop(1,"#6aa1ff");return g}
+function co(st){return{responsive:true,maintainAspectRatio:false,animation:{duration:700},plugins:{legend:{labels:{color:"#8d95a6",boxWidth:10,usePointStyle:true}}},scales:{x:{stacked:st,ticks:{color:"#8d95a6",maxRotation:60,font:{size:10}},grid:{display:false}},y:{stacked:st,beginAtZero:true,ticks:{color:"#8d95a6",precision:0},grid:{color:"rgba(255,255,255,.06)"}}}}}
+function mk(id,cfg){if(S.ch[id])S.ch[id].destroy();S.ch[id]=new Chart($(id),cfg)}
+function grp(id,arr,key){const m={};arr.forEach(r=>{const k=r[key]||"Unknown";m[k]=(m[k]||0)+1});const t=arr.length||1;
+ $(id).innerHTML=Object.entries(m).sort((a,b)=>b[1]-a[1]).map(e=>'<div class="bw"><span style="width:150px">'+esc(e[0])+'</span><div class="bt"><div class="bf" style="width:'+e[1]/t*100+'%"></div></div><b style="width:78px;text-align:right">'+e[1]+' <span class="muted">'+Math.round(e[1]/t*100)+"%</span></b></div>").join("")||'<div class="empty">No data.</div>'}
+function calls(){const b=base().filter(r=>inR(r.start_utc,S.rf,S.rt)),now=new Date();
+ const up=b.filter(r=>new Date(r.start_utc)>=now);let past=b.filter(r=>new Date(r.start_utc)<now).reverse();
+ if(S.needs)past=past.filter(r=>!r.outcome&&!r.cancelled);
+ $("up").innerHTML=tbl(up,false);$("past").innerHTML=tbl(past,true);$("upn").textContent=up.length;$("pastn").textContent=past.length}
+function tbl(a,past){if(!a.length)return '<div class="empty">Nothing here.</div>';const C=cols().filter(c=>past||!c.past);
+ return "<table><thead><tr><th>When</th><th>Lead</th><th>Stage</th><th>Offer</th><th>Via</th><th>Ahead</th>"+C.map(c=>"<th>"+esc(c.label)+"</th>").join("")+"<th></th></tr></thead><tbody>"+a.map(r=>'<tr data-open="'+esc(r.id)+'" class="'+(r.cancelled?"dim":"")+'"><td>'+fdt(r.start_utc)+'</td><td><div class="nm">'+esc(r.lead_name)+'</div><div class="muted">'+esc(r.lead_email)+"</div></td><td>"+stag(r.stage)+"</td><td>"+esc(r.offer)+'</td><td class="muted">'+esc(r.booked_via)+'</td><td class="muted">'+(r.lead_time_days!=null?(+r.lead_time_days).toFixed(1)+"d":"")+"</td>"+C.map(c=>"<td>"+ctl(r,c)+"</td>").join("")+'<td class="muted">&rsaquo;</td></tr>').join("")+"</tbody></table>"}
+function fld(l,h){return '<div class="fld"><label>'+l+"</label>"+h+"</div>"}
+function openDrawer(id){S.drawer=id;const r=id==="new"?null:S.rows.find(x=>x.id===id);if(id!=="new"&&!r)return;
+ let h;
+ if(r){const core=(k,t,o)=>ctl(r,{k:k,type:t,o:()=>o||[]});
+  h='<div class="split" style="justify-content:space-between"><div><h3>'+esc(r.lead_name)+'</h3><div class="muted">'+esc(r.lead_email)+'</div></div><button class="btn" data-close>&#10005;</button></div>'+
+  '<div class="muted" style="margin-top:10px">'+fdt(r.start_utc)+" &middot; "+esc(r.booked_via)+" &middot; booked "+(r.lead_time_days!=null?(+r.lead_time_days).toFixed(1)+"d ahead":"")+"</div>"+
+  fld("Lead name",core("lead_name","text"))+fld("Email",core("lead_email","text"))+fld("Stage",core("stage","select",S.cfg.stages))+fld("Offer",core("offer","select",S.cfg.offers))+
+  fld("Category",core("category","select",CATS.slice(1)))+fld("Outcome",ctl(r,BUILT[0]))+fld("Source",ctl(r,BUILT[1]))+fld("Deal value ($)",ctl(r,BUILT[2]))+
+  S.fields.map(f=>fld(esc(f.label),ctl(r,{k:f.key,label:f.label,type:f.type,o:()=>f.options||[],c:1}))).join("")+
+  fld("Notes",ctl(r,{k:"notes",type:"textarea"}))+fld("Cancelled / removed",'<label class="tg">'+ctl(r,{k:"cancelled",type:"checkbox"})+" Exclude this call from all stats</label>")}
+ else h='<div class="split" style="justify-content:space-between"><h3>Add a call</h3><button class="btn" data-close>&#10005;</button></div><p class="muted">For calls that are not on your calendar.</p>'+
+  fld("Lead name",'<input id="n_name">')+fld("Email",'<input id="n_email" type="email">')+fld("Date and time (your time zone)",'<input id="n_start" type="datetime-local">')+
+  fld("Stage",'<select id="n_stage">'+S.cfg.stages.map(x=>"<option>"+esc(x)+"</option>").join("")+"</select>")+fld("Offer",'<select id="n_offer">'+S.cfg.offers.map(x=>"<option>"+esc(x)+"</option>").join("")+"</select>")+
+  fld("Category",'<select id="n_cat">'+CATS.slice(1).map(x=>"<option>"+esc(x)+"</option>").join("")+"</select>")+'<button class="btn p" id="doAdd" style="width:100%;padding:11px">Add call</button>';
+ $("dr").innerHTML=h;$("dr").classList.add("on");$("ov").classList.add("on")}
+function closeDrawer(){S.drawer=null;$("dr").classList.remove("on");$("ov").classList.remove("on")}
+async function addCall(){const g=i=>$(i).value.trim();if(!g("n_name")||!g("n_start"))return toast("Name and date are needed",1);
+ const s=new Date(g("n_start")),row={id:"man_"+Date.now().toString(36),calendar:"manual",title:g("n_name"),lead_name:g("n_name"),lead_email:g("n_email").toLowerCase(),start_utc:s.toISOString(),end_utc:new Date(s.getTime()+36e5).toISOString(),duration_min:60,booked_at_utc:new Date().toISOString(),lead_time_days:Math.max(0,Math.round((s-new Date())/864e5*10)/10),category:g("n_cat"),stage:g("n_stage"),offer:g("n_offer"),booked_via:"Manual entry",guest_response:"",custom:{}};
+ const {error}=await sb.from("sales_calls").insert(row);if(error)return toast(error.message,1);
+ S.rows.push(row);S.rows.sort((a,b)=>new Date(a.start_utc)-new Date(b.start_utc));closeDrawer();render();toast("Call added")}
+function settings(){if($("v-settings").contains(document.activeElement)&&document.activeElement.tagName!=="BODY")return;
+ $("flist").innerHTML=S.fields.length?S.fields.map(f=>'<div class="frow"><div><b>'+esc(f.label)+'</b> <span class="tag">'+esc(f.type)+"</span>"+(f.visible?"":' <span class="tag">hidden in tables</span>')+'<div class="muted">'+(f.type==="select"?esc((f.options||[]).join(", ")):"")+'</div></div><div class="bar"><button class="btn ic" data-mv="'+f.id+'" data-d="-1">&uarr;</button><button class="btn ic" data-mv="'+f.id+'" data-d="1">&darr;</button><button class="btn ic" data-vis="'+f.id+'">'+(f.visible?"Hide":"Show")+'</button><button class="btn ic bad" data-del="'+f.id+'">Delete</button></div></div>').join(""):'<div class="empty">No custom fields yet.</div>';
+ $("lists").innerHTML=[["outcomes","Outcomes"],["sources","Sources"],["stages","Stages"],["offers","Offers"]].map(x=>fld(x[1],'<textarea id="ls_'+x[0]+'" rows="5">'+esc((S.cfg[x[0]]||[]).join("\n"))+"</textarea>")).join("")+'<button class="btn p" id="saveL">Save lists</button>'}
+async function addField(){const label=$("nf_label").value.trim(),type=$("nf_type").value;if(!label)return toast("Give the field a name",1);
+ let key=label.toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"")||"f"+Date.now();if(S.fields.some(f=>f.key===key)||["outcome","source","notes","deal_value"].includes(key))key+="_"+Date.now().toString(36).slice(-3);
+ const options=type==="select"?$("nf_opts").value.split(",").map(x=>x.trim()).filter(Boolean):[],pos=(S.fields.reduce((a,f)=>Math.max(a,f.position||0),0))+10;
+ const {error}=await sb.from("field_defs").insert({key,label,type,options,position:pos,visible:true});if(error)return toast(error.message,1);
+ $("nf_label").value="";$("nf_opts").value="";toast("Field added");await load()}
+async function saveLists(){for(const k of ["outcomes","sources","stages","offers"]){const v=$("ls_"+k).value.split("\n").map(x=>x.trim()).filter(Boolean);const {error}=await sb.from("settings").upsert({key:k,value:v,updated_at:new Date().toISOString()});if(error)return toast(error.message,1);S.cfg[k]=v}toast("Lists saved");render()}
+function exportCsv(){const C=S.fields,h=["Date (ISO)","Lead","Email","Stage","Offer","Category","Booked via","Outcome","Source","Deal $","Notes","Cancelled"].concat(C.map(f=>f.label));
+ const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
+ const rows=base().filter(r=>inR(r.start_utc,S.rf,S.rt)).map(r=>[r.start_utc,r.lead_name,r.lead_email,r.stage,r.offer,r.category,r.booked_via,r.outcome,r.source,r.deal_value,r.notes,r.cancelled].concat(C.map(f=>(r.custom||{})[f.key])).map(q).join(","));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([[h.map(q).join(",")].concat(rows).join("\n")],{type:"text/csv"}));a.download="calls-"+ymd(new Date())+".csv";a.click()}
+document.addEventListener("click",async e=>{const t=e.target,c=s=>t.closest(s);
+ if(c(".tab")){S.tab=c(".tab").dataset.t;render();return}
+ if(c("[data-cat]")){S.cat=c("[data-cat]").dataset.cat;render();return}
+ if(c("#rangeBtn")){S.pop=!S.pop;render();return}
+ if(S.pop&&!c("#pop")){S.pop=false;render()}
+ if(c(".cd")){const k=c(".cd").dataset.d;if(S.picking){S.picking=false;setR(S.rf,k)}else{S.picking=true;setR(k,k)}return}
+ if(c("[data-p]")){const p=c("[data-p]").dataset.p,n=new Date();S.picking=false;
+  if(p==="all")return setR(null,null);
+  if(p==="m")return setR(ymd(new Date(n.getFullYear(),n.getMonth(),1)),ymd(new Date(n.getFullYear(),n.getMonth()+1,0)));
+  if(p==="pm")return setR(ymd(new Date(n.getFullYear(),n.getMonth()-1,1)),ymd(new Date(n.getFullYear(),n.getMonth(),0)));
+  return setR(ymd(new Date(n.getTime()-(+p-1)*864e5)),ymd(n))}
+ if(c("#cp")){S.cmo.setMonth(S.cmo.getMonth()-1);cal();return}if(c("#cn")){S.cmo.setMonth(S.cmo.getMonth()+1);cal();return}
+ if(c("[data-go=needs]")){S.tab="calls";S.needs=true;render();return}
+ if(c("[data-close]")||c("#ov")){closeDrawer();return}
+ if(c("#addBtn")){openDrawer("new");return}if(c("#doAdd")){addCall();return}
+ if(c("#csvBtn")){exportCsv();return}if(c("#lo")){sb.auth.signOut();return}
+ if(c("#addF")){addField();return}if(c("#saveL")){saveLists();return}
+ const mv=c("[data-mv]");if(mv){const i=S.fields.findIndex(f=>f.id===mv.dataset.mv),j=i+ +mv.dataset.d;if(j<0||j>=S.fields.length)return;
+  const a=S.fields[i],b=S.fields[j],pa=a.position,pb=b.position===a.position?a.position+(j>i?1:-1):b.position;
+  await sb.from("field_defs").update({position:pb}).eq("id",a.id);await sb.from("field_defs").update({position:pa}).eq("id",b.id);await load();return}
+ const vi=c("[data-vis]");if(vi){const f=S.fields.find(x=>x.id===vi.dataset.vis);await sb.from("field_defs").update({visible:!f.visible}).eq("id",f.id);await load();return}
+ const dl=c("[data-del]");if(dl){const f=S.fields.find(x=>x.id===dl.dataset.del);if(confirm('Delete the field "'+f.label+'"? Values already saved on calls are kept in the database but no longer shown.')){await sb.from("field_defs").delete().eq("id",f.id);await load()}return}
+ const row=c("[data-open]");if(row&&!c("select,input,textarea,button,a"))openDrawer(row.dataset.open)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();if(e.key==="/"&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$("fq").focus()}});
+$("fq").oninput=e=>{S.q=e.target.value;render()};$("foff").onchange=e=>{S.offer=e.target.value;render()};$("cxT").onchange=e=>{S.cx=e.target.checked;render()};$("needsT").onchange=e=>{S.needs=e.target.checked;render()};
+$("rf1").onchange=()=>{S.picking=false;setR($("rf1").value,$("rt1").value||null)};$("rt1").onchange=()=>{S.picking=false;setR($("rf1").value||null,$("rt1").value)};
 $("send").onclick=async()=>{const e=$("em").value.trim();if(!e)return;$("lmsg").textContent="Sending...";
  const {error}=await sb.auth.signInWithOtp({email:e,options:{emailRedirectTo:location.origin+location.pathname}});
  $("lmsg").textContent=error?error.message:"Check your inbox and click the link."};
-sb.auth.onAuthStateChange((ev,s)=>{if(s)load();else show(false)});
+Chart.defaults.color="#8d95a6";Chart.defaults.font.family='"Inter Variable",Inter,system-ui,sans-serif';
+sb.auth.onAuthStateChange((ev,s)=>{if(s)load();else{S.loaded=false;show(false)}});
 sb.auth.getSession().then(({data})=>{if(!data.session)show(false)});
-setInterval(()=>{if(!document.hidden&&$("app").style.display==="block")load()},120000);
+setInterval(()=>{if(!document.hidden&&S.loaded){load()}},120000);
+setInterval(()=>{if(S.loaded)syncPill()},30000);
 </script></body></html>
