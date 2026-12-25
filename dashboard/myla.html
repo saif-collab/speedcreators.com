@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title id="page-title">Trulane Dashboard</title>
+    <title id="page-title">Myla Tracking Dashboard</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
@@ -359,413 +360,272 @@
         }
 
         .hidden { display: none !important; }
+
+        .sync { font-size:12px; font-weight:600; color:var(--dim); display:flex; align-items:center; gap:7px; }
+        .sync::before { content:''; width:8px; height:8px; border-radius:50%; background:var(--amber); }
+        .sync.ok::before { background:var(--teal); }
+        .sync.bad { color:var(--coral); } .sync.bad::before { background:var(--coral); }
+        .kpi-sub { font-size:11px; color:var(--dim); margin-top:6px; font-weight:500; }
+        .group { font-size:12px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:1px; margin:4px 0 12px; }
+        .group + .form-grid { margin-bottom:24px; }
+        .funnel { display:flex; flex-direction:column; gap:10px; }
+        .f-row { display:grid; grid-template-columns:150px 1fr 170px; gap:14px; align-items:center; font-size:13px; }
+        .f-bar { background:var(--bg); border-radius:6px; height:24px; overflow:hidden; }
+        .f-fill { height:100%; background:var(--red); border-radius:6px; min-width:2px; }
+        .f-num { font-weight:700; } .f-num span { color:var(--dim); font-weight:500; margin-left:8px; font-size:12px; }
+        .edit-btn { padding:6px 14px; border-radius:7px; background:var(--surface); border:1px solid var(--border-bright); color:var(--text); font-size:12px; font-weight:600; cursor:pointer; margin-right:8px; }
+        .msg { margin-top:14px; font-size:13px; font-weight:600; min-height:18px; } .msg.ok { color:var(--teal); } .msg.bad { color:var(--coral); }
+        html { background:#0a0b0e; color-scheme:dark; }
+        .history-item > div:last-child { white-space:nowrap; }
+        .hint { font-size:12px; color:var(--dim); margin-bottom:20px; line-height:1.5; }
+        select option { background:#1a1d26; }
+        @media (max-width:700px) {
+            .topbar { flex-wrap:wrap; padding:12px 16px; gap:10px; } .topbar-tabs { margin-left:0; width:100%; } .tab-pill { flex:1; }
+            .main { padding:18px 14px; } .kpi-grid { grid-template-columns:1fr 1fr; } .kpi { padding:15px; } .kpi-val { font-size:21px; }
+            .f-row { grid-template-columns:96px 1fr 92px; gap:8px; font-size:12px; } .f-num span { display:block; margin:2px 0 0; }
+            .form-grid { grid-template-columns:1fr 1fr; } .form-card { padding:18px; }
+        }
     </style>
 </head>
 <body>
-
 <canvas id="aurora-canvas"></canvas>
-
 <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
-
 <div class="sidebar" id="sidebar">
-    <div class="sb-head">
-        <div class="sb-logo" id="sb-logo-text">Aleksa</div>
-        <button class="sb-close" onclick="closeSidebar()">×</button>
-    </div>
-
-    <div class="sb-section">
-        <div class="sb-label">View Mode</div>
+    <div class="sb-head"><div class="sb-logo">Myla</div><button class="sb-close" aria-label="Close menu" onclick="closeSidebar()">×</button></div>
+    <div class="sb-section"><div class="sb-label">View Mode</div>
         <div class="mode-toggle">
-            <button class="mode-btn on" id="btn-monthly" onclick="setMode('monthly')">📅 Monthly</button>
-            <button class="mode-btn" id="btn-daily" onclick="setMode('daily')">📆 Daily</button>
-        </div>
-    </div>
-
-    <div class="sb-section">
-        <div class="sb-label">Navigation</div>
-        <button class="sb-nav-btn on" id="nav-analytics" onclick="showPage('analytics')">
-            <span class="icon">📊</span> Analytics
-        </button>
-        <button class="sb-nav-btn" id="nav-entry" onclick="showPage('entry')">
-            <span class="icon">✏️</span> Data Entry
-        </button>
-    </div>
-
-    <div class="sb-footer">Dashboard v2.1</div>
+            <button class="mode-btn" id="btn-monthly" onclick="setMode('monthly')">Monthly</button>
+            <button class="mode-btn on" id="btn-daily" onclick="setMode('daily')">Daily</button>
+        </div></div>
+    <div class="sb-section"><div class="sb-label">Navigation</div>
+        <button class="sb-nav-btn on" id="nav-analytics" onclick="showPage('analytics')">Analytics</button>
+        <button class="sb-nav-btn" id="nav-entry" onclick="showPage('entry')">Data Entry</button></div>
+    <div class="sb-footer">Healthcare in a Box</div>
 </div>
-
 <div class="topbar">
-    <button class="hamburger" onclick="openSidebar()">
-        <span></span><span></span><span></span>
-    </button>
-    <div class="topbar-title" id="top-logo-text" onclick="changeDashboardName()">Aleksa Dashboard</div>
-    <span class="badge" id="view-badge">MONTHLY</span>
+    <button class="hamburger" aria-label="Open menu" onclick="openSidebar()"><span></span><span></span><span></span></button>
+    <div class="topbar-title" style="cursor:default">Myla &middot; Healthcare in a Box</div>
+    <span class="badge" id="view-badge">DAILY</span>
+    <span class="sync" id="sync">Connecting</span>
     <div class="topbar-tabs">
         <button class="tab-pill on" id="tab-analytics" onclick="showPage('analytics')">Analytics</button>
         <button class="tab-pill" id="tab-entry" onclick="showPage('entry')">Data Entry</button>
     </div>
 </div>
-
 <div class="main">
-
-    <div id="page-monthly-analytics">
-        <div class="filter-bar">
-            <span class="filter-label">Filter:</span>
-            <select id="month-filter" onchange="renderMonthlyAnalytics()">
-                <option value="all">Full Year</option>
-                <option>January</option><option>February</option><option>March</option>
-                <option>April</option><option>May</option><option>June</option>
-                <option>July</option><option>August</option><option>September</option>
-                <option>October</option><option>November</option><option>December</option>
-            </select>
-        </div>
-        <div class="kpi-grid" id="kpi-monthly"></div>
-        <div class="chart-card">
-            <div class="card-title">Revenue · Ad Spend · Setter Payouts</div>
-            <div class="chart-wrap"><canvas id="chart-monthly"></canvas></div>
-        </div>
+    <div id="page-analytics">
+        <div class="filter-bar"><span class="filter-label">Filter:</span>
+            <select id="filter" aria-label="Filter by month" onchange="render()"><option value="all">All Time</option></select></div>
+        <div class="kpi-grid" id="kpis"></div>
+        <div class="chart-card"><div class="card-title">Funnel: Click To Sale</div><div class="funnel" id="funnel"></div></div>
+        <div class="chart-card"><div class="card-title">Members Joined · Paid · Launch Path</div><div class="chart-wrap"><canvas id="chart-members"></canvas></div></div>
+        <div class="chart-card"><div class="card-title">Revenue · Ad Spend</div><div class="chart-wrap"><canvas id="chart-money"></canvas></div></div>
         <div class="table-card">
             <div class="table-head"><div class="card-title" style="margin:0">Performance Breakdown</div></div>
-            <div class="table-scroll">
-                <table>
-                    <thead><tr>
-                        <th>Month</th><th>Ad Spend</th><th>Setter Payout</th>
-                        <th>Follows</th><th>Leads</th><th>QLs</th><th>DMs</th>
-                        <th>Convos</th><th>Calls</th><th>Showed</th><th>Closed</th>
-                        <th>Cash</th><th>Revenue</th>
-                    </tr></thead>
-                    <tbody id="tbody-monthly"></tbody>
-                </table>
-            </div>
+            <div class="table-scroll"><table>
+                <thead><tr><th id="th-period">Date</th><th>Ad Spend</th><th>Clicks</th><th>Joined</th><th>Cost / Join</th><th>Paid</th><th>Lost</th><th>Registered</th><th>Calls</th><th>Attended</th><th>Launch Path</th><th>Skool Cash</th><th>LP Cash</th><th>Revenue</th></tr></thead>
+                <tbody id="tbody"></tbody></table></div>
         </div>
     </div>
-
-    <div id="page-monthly-entry" class="hidden">
+    <div id="page-entry" class="hidden">
         <div class="form-card">
-            <div class="card-title" style="margin-bottom:20px">Add Monthly Record</div>
-            <div class="form-grid" id="monthly-form">
-                <div class="field"><label>Month</label><input type="text" id="m-month" placeholder="e.g. March"></div>
-                <div class="field"><label>Ad Spend ($)</label><input type="number" id="m-adSpend" min="0"></div>
-                <div class="field"><label>Setter Payout ($)</label><input type="number" id="m-setterPayout" min="0"></div>
-                <div class="field"><label>Follows</label><input type="number" id="m-follows" min="0"></div>
-                <div class="field"><label>Leads</label><input type="number" id="m-leads" min="0"></div>
-                <div class="field"><label>QLs</label><input type="number" id="m-qls" min="0"></div>
-                <div class="field"><label>DMs</label><input type="number" id="m-dms" min="0"></div>
-                <div class="field"><label>Convos</label><input type="number" id="m-convos" min="0"></div>
-                <div class="field"><label>Calls</label><input type="number" id="m-calls" min="0"></div>
-                <div class="field"><label>Showed</label><input type="number" id="m-showed" min="0"></div>
-                <div class="field"><label>Closed</label><input type="number" id="m-closed" min="0"></div>
-                <div class="field"><label>Cash Collected ($)</label><input type="number" id="m-cash" min="0"></div>
-                <div class="field"><label>Total Revenue ($)</label><input type="number" id="m-revenue" min="0"></div>
-            </div>
-            <button class="save-btn" onclick="saveMonthly()">Save Record</button>
+            <div class="card-title" style="margin-bottom:10px">Add Or Update A Day</div>
+            <div class="hint">Pick the date, fill in what you have, save. Everyone with the link sees it within a few seconds. Monthly numbers add up from these days on their own.</div>
+            <div class="form-grid" style="margin-bottom:24px"><div class="field"><label for="d-date">Date</label><input type="date" id="d-date" onchange="loadDay()"></div></div>
+            <div class="group">Meta Ads</div><div class="hint" style="margin-bottom:14px">Ad spend and link clicks sync from Meta every morning. Only edit these to correct a number.</div><div class="form-grid"><div class="field"><label for="d-adSpend">Ad Spend ($)</label><input type="number" id="d-adSpend" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="d-clicks">Link Clicks</label><input type="number" id="d-clicks" min="0" step="1" inputmode="decimal"></div></div>
+<div class="group">Skool Members</div><div class="form-grid"><div class="field"><label for="d-joined">Members Joined</label><input type="number" id="d-joined" min="0" step="1" inputmode="decimal"></div><div class="field"><label for="d-paid">Turned Paid ($92/mo)</label><input type="number" id="d-paid" min="0" step="1" inputmode="decimal"></div><div class="field"><label for="d-cancels">Paid Members Lost</label><input type="number" id="d-cancels" min="0" step="1" inputmode="decimal"></div><div class="field"><label for="d-skoolCash">Membership Cash ($)</label><input type="number" id="d-skoolCash" min="0" step="0.01" inputmode="decimal"></div></div>
+<div class="group">Webinar &amp; Launch Path</div><div class="form-grid"><div class="field"><label for="d-regs">Webinar Registrations</label><input type="number" id="d-regs" min="0" step="1" inputmode="decimal"></div><div class="field"><label for="d-calls">Calls Booked</label><input type="number" id="d-calls" min="0" step="1" inputmode="decimal"></div><div class="field"><label for="d-showed">Webinar Attendees</label><input type="number" id="d-showed" min="0" step="1" inputmode="decimal"></div><div class="field"><label for="d-upsells">Launch Path Sales</label><input type="number" id="d-upsells" min="0" step="1" inputmode="decimal"></div><div class="field"><label for="d-upsellCash">Launch Path Cash ($)</label><input type="number" id="d-upsellCash" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="d-upsellRev">Launch Path Revenue ($)</label><input type="number" id="d-upsellRev" min="0" step="0.01" inputmode="decimal"></div><div class="field"><label for="d-setterPayout">Setter Payout ($)</label><input type="number" id="d-setterPayout" min="0" step="0.01" inputmode="decimal"></div></div>
+
+            <button class="save-btn" id="save" style="margin-top:0" onclick="saveDay()">Save Day</button>
+            <div class="msg" id="msg" role="status"></div>
         </div>
         <div class="card-title">History</div>
-        <div id="monthly-history"></div>
+        <div id="history"></div>
     </div>
-
-    <div id="page-daily-analytics" class="hidden">
-        <div class="filter-bar">
-            <span class="filter-label">Filter by month:</span>
-            <select id="day-filter" onchange="renderDailyAnalytics()">
-                <option value="all">All Days</option>
-            </select>
-        </div>
-        <div class="kpi-grid" id="kpi-daily"></div>
-        <div class="chart-card">
-            <div class="card-title">Daily Revenue · Ad Spend · Setter Payouts</div>
-            <div class="chart-wrap"><canvas id="chart-daily"></canvas></div>
-        </div>
-        <div class="table-card">
-            <div class="table-head"><div class="card-title" style="margin:0">Daily Performance Breakdown</div></div>
-            <div class="table-scroll">
-                <table>
-                    <thead><tr>
-                        <th>Date</th><th>Ad Spend</th><th>Setter Payout</th>
-                        <th>Follows</th><th>Leads</th><th>QLs</th><th>DMs</th>
-                        <th>Convos</th><th>Calls</th><th>Showed</th><th>Closed</th>
-                        <th>Cash</th><th>Revenue</th>
-                    </tr></thead>
-                    <tbody id="tbody-daily"></tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <div id="page-daily-entry" class="hidden">
-        <div class="form-card">
-            <div class="card-title" style="margin-bottom:20px">Add Daily Record</div>
-            <div class="form-grid">
-                <div class="field"><label>Date</label><input type="date" id="d-date"></div>
-                <div class="field"><label>Ad Spend ($)</label><input type="number" id="d-adSpend" min="0"></div>
-                <div class="field"><label>Setter Payout ($)</label><input type="number" id="d-setterPayout" min="0"></div>
-                <div class="field"><label>Follows</label><input type="number" id="d-follows" min="0"></div>
-                <div class="field"><label>Leads</label><input type="number" id="d-leads" min="0"></div>
-                <div class="field"><label>QLs</label><input type="number" id="d-qls" min="0"></div>
-                <div class="field"><label>DMs</label><input type="number" id="d-dms" min="0"></div>
-                <div class="field"><label>Convos</label><input type="number" id="d-convos" min="0"></div>
-                <div class="field"><label>Calls</label><input type="number" id="d-calls" min="0"></div>
-                <div class="field"><label>Showed</label><input type="number" id="d-showed" min="0"></div>
-                <div class="field"><label>Closed</label><input type="number" id="d-closed" min="0"></div>
-                <div class="field"><label>Cash Collected ($)</label><input type="number" id="d-cash" min="0"></div>
-                <div class="field"><label>Total Revenue ($)</label><input type="number" id="d-revenue" min="0"></div>
-            </div>
-            <button class="save-btn" onclick="saveDaily()">Save Record</button>
-        </div>
-        <div class="card-title">History</div>
-        <div id="daily-history"></div>
-    </div>
-
 </div>
-
 <script>
-    // ─── State ───
-    const MK = 'aleksa_monthly';
-    const DK = 'aleksa_daily';
-    const NK = 'aleksa_client_name';
-    let monthly = JSON.parse(localStorage.getItem(MK)) || [];
-    let daily   = JSON.parse(localStorage.getItem(DK)) || [];
-    let clientName = localStorage.getItem(NK) || 'Aleksa';
-    
-    let mode = 'monthly';       // 'monthly' | 'daily'
-    let page = 'analytics';     // 'analytics' | 'entry'
-    let chartM = null, chartD = null;
+    // Supabase project. The publishable key is meant to be public. The data only opens with the access code in the link.
+    const SB_URL = 'https://kxgbmqxqkkegusxbikxo.supabase.co';
+    const SB_KEY = 'sb_publishable_oHVHIKTOlRgGZ_Eb8QS85Q_t1A3qLHH';
+    const CLIENT = 'myla';
+    const FIELDS = ['adSpend','clicks','joined','paid','cancels','skoolCash','regs','calls','showed','upsells','upsellCash','upsellRev','setterPayout'];
 
-    // ─── Dashboard Name Functionality ───
-    function updateNames() {
-        document.getElementById('top-logo-text').textContent = clientName + ' Dashboard';
-        document.getElementById('sb-logo-text').textContent = clientName;
-        document.getElementById('page-title').textContent = clientName + ' Dashboard';
+    let days = [], mode = 'daily', page = 'analytics', cMembers = null, cMoney = null, lastSeen = null, loaded = {};
+    const $ = id => document.getElementById(id);
+    const n = v => Number(v) || 0;
+    const usd = v => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+    const rate = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '-';
+    const per = (a, b) => b ? usd(a / b) : '-';
+
+    // Access code comes from the link (#k=...) and is remembered on this device
+    function readCode() {
+        const m = location.hash.match(/k=([\w-]+)/);
+        try {
+            if (m) localStorage.setItem('myla_code', m[1]);
+            return m ? m[1] : (localStorage.getItem('myla_code') || '');
+        } catch (e) { return m ? m[1] : ''; }
+    }
+    let code = readCode();
+
+    function setSync(text, cls) { $('sync').textContent = text; $('sync').className = 'sync ' + (cls || ''); }
+
+    async function rpc(fn, args) {
+        const r = await fetch(SB_URL + '/rest/v1/rpc/' + fn, {
+            method: 'POST', cache: 'no-store',
+            headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ p_client: CLIENT, p_key: code }, args))
+        });
+        if (!r.ok) {
+            const e = await r.json().catch(() => ({}));
+            const err = new Error(e.message || 'Request failed'); err.denied = /access code/.test(err.message); throw err;
+        }
+        const t = await r.text();
+        return t ? JSON.parse(t) : null;
     }
 
-    function changeDashboardName() {
-        const newName = prompt("Enter Client/Company Name:", clientName);
-        if (newName && newName.trim() !== "") {
-            clientName = newName.trim();
-            localStorage.setItem(NK, clientName);
-            updateNames();
+    async function pull() {
+        try {
+            const data = await rpc('tracker_get', {});
+            setSync('Live', 'ok');
+            const s = JSON.stringify(data);
+            if (s === lastSeen) return;
+            lastSeen = s; days = data;
+            fillFilter(); render();
+        } catch (e) {
+            setSync(e.denied ? 'Open the full link from Slack' : 'Offline, retrying', 'bad');
         }
     }
 
-    // ─── Sidebar ───
-    function openSidebar()  { document.getElementById('sidebar').classList.add('open'); document.getElementById('overlay').classList.add('on'); }
-    function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('overlay').classList.remove('on'); }
-
+    function openSidebar()  { $('sidebar').classList.add('open'); $('overlay').classList.add('on'); }
+    function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').classList.remove('on'); }
     function setMode(m) {
         mode = m;
-        document.getElementById('btn-monthly').classList.toggle('on', m === 'monthly');
-        document.getElementById('btn-daily').classList.toggle('on', m === 'daily');
-        document.getElementById('view-badge').textContent = m === 'monthly' ? 'MONTHLY' : 'DAILY';
-        closeSidebar();
-        showPage(page);
+        $('btn-monthly').classList.toggle('on', m === 'monthly'); $('btn-daily').classList.toggle('on', m === 'daily');
+        $('view-badge').textContent = m.toUpperCase();
+        showPage('analytics');
     }
-
     function showPage(p) {
         page = p;
-        document.getElementById('nav-analytics').classList.toggle('on', p === 'analytics');
-        document.getElementById('nav-entry').classList.toggle('on', p === 'entry');
-        document.getElementById('tab-analytics').classList.toggle('on', p === 'analytics');
-        document.getElementById('tab-entry').classList.toggle('on', p === 'entry');
-        ['monthly-analytics','monthly-entry','daily-analytics','daily-entry'].forEach(id => {
-            document.getElementById('page-' + id).classList.add('hidden');
+        ['analytics','entry'].forEach(x => {
+            $('nav-' + x).classList.toggle('on', x === p); $('tab-' + x).classList.toggle('on', x === p);
+            $('page-' + x).classList.toggle('hidden', x !== p);
         });
-        document.getElementById(`page-${mode}-${p}`).classList.remove('hidden');
-        closeSidebar();
+        closeSidebar(); render();
+    }
 
-        if (p === 'analytics') {
-            if (mode === 'monthly') renderMonthlyAnalytics();
-            else { populateDayFilter(); renderDailyAnalytics(); }
-        } else {
-            if (mode === 'monthly') renderMonthlyHistory();
-            else renderDailyHistory();
+    const dt = d => new Date(d + 'T00:00:00');
+    const monthName = d => dt(d).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    const dayName = d => dt(d).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    const sum = rows => { const t = {}; FIELDS.forEach(f => t[f] = rows.reduce((a, r) => a + n(r[f]), 0)); return t; };
+    const revenue = r => n(r.skoolCash) + n(r.upsellRev);
+    const cash = r => n(r.skoolCash) + n(r.upsellCash);
+
+    function fillFilter() {
+        const keep = $('filter').value;
+        const months = [...new Set(days.map(r => monthName(r.date)))];
+        $('filter').innerHTML = '<option value="all">All Time</option>' + months.map(m => `<option>${m}</option>`).join('');
+        if (months.includes(keep)) $('filter').value = keep;
+    }
+
+    function render() {
+        if (page === 'entry') return renderHistory();
+        const f = $('filter').value;
+        const data = f === 'all' ? days : days.filter(r => monthName(r.date) === f);
+        const t = sum(data), all = sum(days), net = revenue(t) - t.adSpend - t.setterPayout;
+        const card = (c, l, v, s) => `<div class="kpi ${c}"><div class="kpi-label">${l}</div><div class="kpi-val">${v}</div><div class="kpi-sub">${s}</div></div>`;
+        $('kpis').innerHTML =
+            card('teal', 'Members Joined', t.joined.toLocaleString(), per(t.adSpend, t.joined) + ' per join') +
+            card('teal', 'Turned Paid', t.paid.toLocaleString(), per(t.adSpend, t.paid) + ' per paid member') +
+            card('', 'Active Paid Now', Math.max(0, all.paid - all.cancels).toLocaleString(), all.cancels.toLocaleString() + ' lost all time') +
+            card('', 'Join To Paid', rate(t.paid, t.joined), 'after the 7 day trial') +
+            card('amber', 'Launch Path Sales', t.upsells.toLocaleString(), rate(t.upsells, t.paid) + ' of paid members') +
+            card('', 'Close Rate', rate(t.upsells, t.showed), rate(t.showed, t.calls) + ' show rate') +
+            card('red', 'Ad Spend', usd(t.adSpend), per(t.adSpend, t.clicks) + ' per click') +
+            card('teal', 'Cash Collected', usd(cash(t)), usd(t.skoolCash) + ' Skool, ' + usd(t.upsellCash) + ' Launch Path') +
+            card('teal', 'Revenue', usd(revenue(t)), t.adSpend ? (revenue(t) / t.adSpend).toFixed(2) + 'x ROAS' : 'no ad spend yet') +
+            card(net >= 0 ? 'teal' : 'red', 'Net Revenue', usd(net), 'after ads and setter');
+
+        const steps = [['Link clicks', t.clicks], ['Joined Skool', t.joined], ['Turned paid', t.paid], ['Webinar registered', t.regs], ['Webinar attended', t.showed], ['Launch Path sales', t.upsells]];
+        const top = Math.max(1, ...steps.map(s => s[1]));
+        $('funnel').innerHTML = steps.map(([l, v], i) => `<div class="f-row"><div>${l}</div><div class="f-bar"><div class="f-fill" style="width:${v / top * 100}%"></div></div><div class="f-num">${v.toLocaleString()}${i ? `<span>${rate(v, steps[i - 1][1])} of last step</span>` : ''}</div></div>`).join('');
+
+        let rows = data.map(r => Object.assign({ label: dayName(r.date), short: dt(r.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) }, r));
+        if (mode === 'monthly') {
+            rows = [...new Set(data.map(r => monthName(r.date)))].map(m => Object.assign({ label: m, short: m }, sum(data.filter(r => monthName(r.date) === m))));
         }
+        $('th-period').textContent = mode === 'monthly' ? 'Month' : 'Date';
+        $('tbody').innerHTML = rows.length ? rows.slice().reverse().map(r => `<tr>
+            <td style="font-weight:600">${r.label}</td><td style="color:var(--coral)">${usd(n(r.adSpend))}</td><td>${n(r.clicks)}</td>
+            <td style="font-weight:700">${n(r.joined)}</td><td>${per(n(r.adSpend), n(r.joined))}</td><td>${n(r.paid)}</td><td>${n(r.cancels)}</td>
+            <td>${n(r.regs)}</td><td>${n(r.calls)}</td><td>${n(r.showed)}</td><td style="color:var(--amber);font-weight:700">${n(r.upsells)}</td>
+            <td>${usd(n(r.skoolCash))}</td><td>${usd(n(r.upsellCash))}</td><td style="color:var(--teal);font-weight:700">${usd(revenue(r))}</td></tr>`).join('')
+            : '<tr><td colspan="14" class="empty">No data yet. Add the first day under Data Entry.</td></tr>';
+
+        const bar = (label, vals, color) => ({ label, data: vals, backgroundColor: color, borderRadius: 4, maxBarThickness: 42 });
+        const labels = rows.map(r => r.short);
+        cMembers = draw('chart-members', cMembers, labels, [bar('Joined', rows.map(r => n(r.joined)), '#2dd4bf'), bar('Turned Paid', rows.map(r => n(r.paid)), '#f0f0f0'), bar('Launch Path', rows.map(r => n(r.upsells)), '#f59e0b')], v => Number.isInteger(v) ? v : '');
+        cMoney = draw('chart-money', cMoney, labels, [bar('Revenue', rows.map(revenue), '#2dd4bf'), bar('Ad Spend', rows.map(r => n(r.adSpend)), '#f87171')], v => '$' + v.toLocaleString());
     }
 
-    // ─── Helpers ───
-    const n = v => Number(v) || 0;
-
-    function fmtDate(d) {
-        const dt = new Date(d + 'T00:00:00');
-        return dt.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric', year:'numeric' });
+    function draw(id, old, labels, datasets, tick) {
+        if (typeof Chart === 'undefined') return null;
+        if (old) old.destroy();
+        return new Chart($(id).getContext('2d'), { type: 'bar', data: { labels, datasets }, options: {
+            responsive: true, maintainAspectRatio: false, animation: false,
+            scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#999', callback: tick } }, x: { grid: { display: false }, ticks: { color: '#999' } } },
+            plugins: { legend: { labels: { color: '#bbb', boxWidth: 10, font: { size: 11 } } } } } });
     }
 
-    function kpiHTML(data, containerId) {
-        const t = { adSpend:0, setterPayout:0, follows:0, leads:0, qls:0, dms:0, convos:0, calls:0, showed:0, closed:0, cash:0, revenue:0 };
-        data.forEach(r => Object.keys(t).forEach(k => t[k] += n(r[k])));
-        const closeRate = t.calls ? (t.closed / t.calls * 100).toFixed(1) : '—';
-        const showRate  = t.calls ? (t.showed / t.calls * 100).toFixed(1) : '—';
-        const roas = t.adSpend ? (t.revenue / t.adSpend).toFixed(2) : '—';
-        const net  = t.revenue - t.adSpend - t.setterPayout;
-
-        document.getElementById(containerId).innerHTML = `
-            <div class="kpi teal"><div class="kpi-label">Revenue</div><div class="kpi-val">$${t.revenue.toLocaleString()}</div></div>
-            <div class="kpi teal"><div class="kpi-label">Cash Collected</div><div class="kpi-val">$${t.cash.toLocaleString()}</div></div>
-            <div class="kpi ${net >= 0 ? 'teal' : 'red'}"><div class="kpi-label">Net Revenue</div><div class="kpi-val">$${net.toLocaleString()}</div></div>
-            <div class="kpi red"><div class="kpi-label">Ad Spend</div><div class="kpi-val">$${t.adSpend.toLocaleString()}</div></div>
-            <div class="kpi amber"><div class="kpi-label">Setter Payout</div><div class="kpi-val">$${t.setterPayout.toLocaleString()}</div></div>
-            <div class="kpi"><div class="kpi-label">Close Rate</div><div class="kpi-val">${closeRate}${t.calls ? '%' : ''}</div></div>
-            <div class="kpi"><div class="kpi-label">Show Rate</div><div class="kpi-val">${showRate}${t.calls ? '%' : ''}</div></div>
-            <div class="kpi"><div class="kpi-label">ROAS</div><div class="kpi-val">${roas}${t.adSpend ? 'x' : ''}</div></div>
-        `;
+    function renderHistory() {
+        $('history').innerHTML = days.length ? days.slice().reverse().map(r => `<div class="history-item">
+            <div class="history-info"><div class="history-name">${dayName(r.date)}</div>
+            <div class="history-meta">${n(r.joined)} joined · ${n(r.paid)} paid · ${n(r.upsells)} sales · ${usd(n(r.adSpend))} ad spend</div></div>
+            <div><button class="edit-btn" onclick="editDay('${r.date}')">Edit</button><button class="del-btn" onclick="deleteDay('${r.date}')">Delete</button></div></div>`).join('')
+            : '<div class="empty">No days yet. Add your first one above.</div>';
     }
 
-    function tableRow(r, label) {
-        return `<tr>
-            <td style="font-weight:600">${label}</td>
-            <td style="color:var(--coral)">$${n(r.adSpend).toLocaleString()}</td>
-            <td style="color:var(--amber)">$${n(r.setterPayout).toLocaleString()}</td>
-            <td>${r.follows||0}</td><td>${r.leads||0}</td><td>${r.qls||0}</td>
-            <td>${r.dms||0}</td><td>${r.convos||0}</td><td>${r.calls||0}</td>
-            <td>${r.showed||0}</td><td>${r.closed||0}</td>
-            <td>$${n(r.cash).toLocaleString()}</td>
-            <td style="color:var(--teal);font-weight:700">$${n(r.revenue).toLocaleString()}</td>
-        </tr>`;
+    function loadDay() {
+        const row = days.find(r => r.date === $('d-date').value) || {};
+        loaded = {};
+        FIELDS.forEach(f => { loaded[f] = row[f] == null ? '' : String(row[f]); $('d-' + f).value = loaded[f]; });
+        say(row.date ? 'This day already has numbers. Change what you need and save.' : '', 'ok');
     }
+    function editDay(d) { $('d-date').value = d; loadDay(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function say(t, c) { $('msg').textContent = t; $('msg').className = 'msg ' + c; }
 
-    function makeChart(canvasId, labels, datasets, ref, type = 'line') {
-        const ctx = document.getElementById(canvasId).getContext('2d');
-        if (ref) ref.destroy();
-        return new Chart(ctx, {
-            type,
-            data: { labels, datasets },
-            options: {
-                responsive: true, maintainAspectRatio: false,
-                scales: {
-                    y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { font: { family: '-apple-system, sans-serif' }, color:'#666', callback: v => '$'+v.toLocaleString() } },
-                    x: { grid: { display: false }, ticks: { font: { family: '-apple-system, sans-serif' }, color:'#666' } }
-                },
-                plugins: { legend: { labels: { color:'#888', boxWidth:10, font:{ family: '-apple-system, sans-serif', size:11 } } } }
-            }
-        });
-    }
-
-    // ─── Monthly Analytics ───
-    function renderMonthlyAnalytics() {
-        const sel = document.getElementById('month-filter').value;
-        const data = sel === 'all' ? monthly : monthly.filter(r => r.month === sel);
-        kpiHTML(data, 'kpi-monthly');
-        document.getElementById('tbody-monthly').innerHTML = data.length
-            ? data.map(r => tableRow(r, r.month)).join('')
-            : `<tr><td colspan="13" class="empty">No data yet</td></tr>`;
-        chartM = makeChart('chart-monthly', data.map(d => d.month), [
-            { label:'Revenue',        data: data.map(d=>n(d.revenue)),      borderColor:'#2dd4bf', backgroundColor:'rgba(45,212,191,0.08)', borderWidth:3, fill:true, tension:0.4 },
-            { label:'Ad Spend',       data: data.map(d=>n(d.adSpend)),      borderColor:'#f87171', backgroundColor:'rgba(248,113,113,0.06)', borderWidth:2, fill:false, tension:0.4, borderDash:[6,4] },
-            { label:'Setter Payout',  data: data.map(d=>n(d.setterPayout)), borderColor:'#f59e0b', backgroundColor:'rgba(245,158,11,0.06)',  borderWidth:2, fill:false, tension:0.4 }
-        ], chartM);
-    }
-
-    function renderMonthlyHistory() {
-        document.getElementById('monthly-history').innerHTML = monthly.length
-            ? monthly.map((r, i) => `
-                <div class="history-item">
-                    <div class="history-info">
-                        <div class="history-name">${r.month}</div>
-                        <div class="history-meta">Revenue $${n(r.revenue).toLocaleString()} · Ad Spend $${n(r.adSpend).toLocaleString()} · Setter $${n(r.setterPayout).toLocaleString()}</div>
-                    </div>
-                    <button class="del-btn" onclick="deleteMonthly(${i})">Delete</button>
-                </div>`).join('')
-            : '<div class="empty">No monthly records yet. Add your first one above.</div>';
-    }
-
-    function saveMonthly() {
-        const month = document.getElementById('m-month').value.trim();
-        if (!month) return alert('Please enter a month name.');
-        const fields = ['adSpend','setterPayout','follows','leads','qls','dms','convos','calls','showed','closed','cash','revenue'];
-        const row = { month };
-        fields.forEach(f => row[f] = document.getElementById('m-' + f).value);
-        monthly.push(row);
-        localStorage.setItem(MK, JSON.stringify(monthly));
-        renderMonthlyHistory();
-        document.querySelectorAll('#monthly-form input').forEach(i => i.value = '');
-        alert('Monthly record saved!');
-    }
-
-    function deleteMonthly(i) {
-        if (!confirm('Delete this record?')) return;
-        monthly.splice(i, 1);
-        localStorage.setItem(MK, JSON.stringify(monthly));
-        renderMonthlyHistory();
-    }
-
-    // ─── Daily Analytics ───
-    function populateDayFilter() {
-        const months = [...new Set(daily.map(r => {
-            const d = new Date(r.date + 'T00:00:00');
-            return d.toLocaleString('default', { month:'long', year:'numeric' });
-        }))];
-        const sel = document.getElementById('day-filter');
-        const cur = sel.value;
-        sel.innerHTML = '<option value="all">All Days</option>' + months.map(m => `<option>${m}</option>`).join('');
-        if (months.includes(cur)) sel.value = cur;
-    }
-
-    function renderDailyAnalytics() {
-        const sel = document.getElementById('day-filter').value;
-        let data = [...daily].sort((a,b) => new Date(a.date)-new Date(b.date));
-        if (sel !== 'all') {
-            data = data.filter(r => {
-                const d = new Date(r.date + 'T00:00:00');
-                return d.toLocaleString('default', { month:'long', year:'numeric' }) === sel;
-            });
+    async function saveDay() {
+        const day = $('d-date').value;
+        if (!day) return say('Pick a date first.', 'bad');
+        // Only send what changed, so two people can fill in the same day without wiping each other
+        const patch = {};
+        for (const f of FIELDS) {
+            const v = $('d-' + f).value;
+            if (v === loaded[f] || (v === '' && !loaded[f])) continue;
+            if (n(v) < 0) return say('Numbers can not be below 0.', 'bad');
+            patch[f] = n(v);
         }
-        kpiHTML(data, 'kpi-daily');
-        document.getElementById('tbody-daily').innerHTML = data.length
-            ? data.map(r => tableRow(r, fmtDate(r.date))).join('')
-            : `<tr><td colspan="13" class="empty">No data yet</td></tr>`;
-        const labels = data.map(d => {
-            const dt = new Date(d.date + 'T00:00:00');
-            return dt.toLocaleDateString('en-US', { month:'short', day:'numeric' });
-        });
-        chartD = makeChart('chart-daily', labels, [
-            { label:'Revenue',       data: data.map(d=>n(d.revenue)),      backgroundColor:'rgba(45,212,191,0.7)',  borderRadius:4 },
-            { label:'Ad Spend',      data: data.map(d=>n(d.adSpend)),      backgroundColor:'rgba(248,113,113,0.7)', borderRadius:4 },
-            { label:'Setter Payout', data: data.map(d=>n(d.setterPayout)), backgroundColor:'rgba(245,158,11,0.7)',  borderRadius:4 }
-        ], chartD, 'bar');
-    }
-
-    function renderDailyHistory() {
-        const sorted = [...daily].sort((a,b) => new Date(b.date)-new Date(a.date));
-        document.getElementById('daily-history').innerHTML = sorted.length
-            ? sorted.map(r => `
-                <div class="history-item">
-                    <div class="history-info">
-                        <div class="history-name">${fmtDate(r.date)}</div>
-                        <div class="history-meta">Revenue $${n(r.revenue).toLocaleString()} · Ad Spend $${n(r.adSpend).toLocaleString()} · Setter $${n(r.setterPayout).toLocaleString()}</div>
-                    </div>
-                    <button class="del-btn" onclick="deleteDaily('${r.date}')">Delete</button>
-                </div>`).join('')
-            : '<div class="empty">No daily records yet. Add your first one above.</div>';
-    }
-
-    function saveDaily() {
-        const date = document.getElementById('d-date').value;
-        if (!date) return alert('Please pick a date.');
-        const fields = ['adSpend','setterPayout','follows','leads','qls','dms','convos','calls','showed','closed','cash','revenue'];
-        const row = { date };
-        fields.forEach(f => row[f] = document.getElementById('d-' + f).value);
-        const idx = daily.findIndex(r => r.date === date);
-        if (idx >= 0) {
-            if (!confirm('Record for this date exists. Overwrite?')) return;
-            daily[idx] = row;
-        } else {
-            daily.push(row);
+        if (!Object.keys(patch).length) return say('Nothing changed yet.', 'bad');
+        $('save').disabled = true; say('Saving', 'ok');
+        try {
+            await rpc('tracker_save', { p_day: day, p_patch: patch });
+            await pull(); loadDay(); say('Saved.', 'ok');
+        } catch (e) {
+            say(e.denied ? 'Not saved. Open the full link from Slack.' : 'Not saved. Check your internet and try again.', 'bad');
         }
-        localStorage.setItem(DK, JSON.stringify(daily));
-        renderDailyHistory();
-        document.querySelectorAll('#page-daily-entry input[type="number"]').forEach(i => i.value = '');
-        alert('Daily record saved!');
+        $('save').disabled = false;
+    }
+    async function deleteDay(d) {
+        if (!confirm('Delete ' + dayName(d) + ' for everyone?')) return;
+        try { await rpc('tracker_delete', { p_day: d }); await pull(); if ($('d-date').value === d) loadDay(); }
+        catch (e) { say('Not deleted. Try again.', 'bad'); }
     }
 
-    function deleteDaily(date) {
-        if (!confirm('Delete this record?')) return;
-        daily = daily.filter(r => r.date !== date);
-        localStorage.setItem(DK, JSON.stringify(daily));
-        renderDailyHistory();
-    }
-
-    // Init
-    updateNames();
-    renderMonthlyAnalytics();
+    const now = new Date();
+    $('d-date').value = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+    render(); pull().then(loadDay);
+    setInterval(() => { if (!document.hidden) pull(); }, 5000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
+    window.addEventListener('hashchange', () => { code = readCode(); pull(); });
 </script>
 
 <script>
