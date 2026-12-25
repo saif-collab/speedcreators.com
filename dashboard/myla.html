@@ -399,7 +399,8 @@
         </div></div>
     <div class="sb-section"><div class="sb-label">Navigation</div>
         <button class="sb-nav-btn on" id="nav-analytics" onclick="showPage('analytics')">Analytics</button>
-        <button class="sb-nav-btn" id="nav-entry" onclick="showPage('entry')">Data Entry</button></div>
+        <button class="sb-nav-btn" id="nav-entry" onclick="showPage('entry')">Data Entry</button>
+        <button class="sb-nav-btn" id="nav-projection" onclick="showPage('projection')">Projection</button></div>
     <div class="sb-footer">Healthcare in a Box</div>
 </div>
 <div class="topbar">
@@ -410,6 +411,7 @@
     <div class="topbar-tabs">
         <button class="tab-pill on" id="tab-analytics" onclick="showPage('analytics')">Analytics</button>
         <button class="tab-pill" id="tab-entry" onclick="showPage('entry')">Data Entry</button>
+        <button class="tab-pill" id="tab-projection" onclick="showPage('projection')">Projection</button>
     </div>
 </div>
 <div class="main">
@@ -441,6 +443,28 @@
         </div>
         <div class="card-title">History</div>
         <div id="history"></div>
+    </div>
+    <div id="page-projection" class="hidden">
+        <div class="form-card">
+            <div class="card-title" style="margin-bottom:10px">Assumptions</div>
+            <div class="hint">These three numbers drive this whole page. Change them and everything recalculates. Saved on this device.</div>
+            <div class="form-grid">
+                <div class="field"><label for="p-price">Price Per Month ($)</label><input type="number" id="p-price" min="0" step="0.01" inputmode="decimal"></div>
+                <div class="field"><label for="p-conv">Trial To Paid (%)</label><input type="number" id="p-conv" min="0" max="100" step="1" inputmode="decimal"></div>
+                <div class="field"><label for="p-months">Avg Months A Member Stays</label><input type="number" id="p-months" min="0" step="0.1" inputmode="decimal"></div>
+            </div>
+            <button class="save-btn" onclick="saveProj()">Save Assumptions</button>
+            <div class="msg" id="p-msg" role="status"></div>
+        </div>
+        <div class="kpi-grid" id="p-kpis"></div>
+        <div class="chart-card"><div class="card-title">Projected Lifetime Revenue vs Ad Spend</div><div class="chart-wrap"><canvas id="chart-proj"></canvas></div></div>
+        <div class="table-card">
+            <div class="table-head"><div class="card-title" style="margin:0">Projection By Month</div></div>
+            <div class="table-scroll"><table>
+                <thead><tr><th>Month</th><th>Joins</th><th>Projected Paying</th><th>Projected MRR</th><th>Projected Lifetime Rev</th><th>Ad Spend</th><th>Projected Profit</th><th>Projected ROAS</th></tr></thead>
+                <tbody id="p-tbody"></tbody></table></div>
+        </div>
+        <div class="hint" style="margin-top:18px">Everything on this tab is a projection, not money received. Cash Collected on the Analytics tab is the real number.</div>
     </div>
 </div>
 <script>
@@ -506,7 +530,7 @@
     }
     function showPage(p) {
         page = p;
-        ['analytics','entry'].forEach(x => {
+        ['analytics','entry','projection'].forEach(x => {
             $('nav-' + x).classList.toggle('on', x === p); $('tab-' + x).classList.toggle('on', x === p);
             $('page-' + x).classList.toggle('hidden', x !== p);
         });
@@ -529,6 +553,7 @@
 
     function render() {
         if (page === 'entry') return renderHistory();
+        if (page === 'projection') return renderProjection();
         const f = $('filter').value;
         const data = f === 'all' ? days : days.filter(r => monthName(r.date) === f);
         const t = sum(data), all = sum(days), net = revenue(t) - t.adSpend - t.setterPayout;
@@ -620,9 +645,63 @@
         catch (e) { say('Not deleted. Try again.', 'bad'); }
     }
 
+
+    // ---- Projection tab ----
+    const PROJ_DEFAULTS = { price: 24, conv: 70, months: 6 };
+    let cProj = null;
+    function projGet() {
+        try { return Object.assign({}, PROJ_DEFAULTS, JSON.parse(localStorage.getItem('myla_proj') || '{}')); }
+        catch (e) { return Object.assign({}, PROJ_DEFAULTS); }
+    }
+    function projFill() { const p = projGet(); $('p-price').value = p.price; $('p-conv').value = p.conv; $('p-months').value = p.months; }
+    function saveProj() {
+        const p = { price: n($('p-price').value), conv: n($('p-conv').value), months: n($('p-months').value) };
+        try { localStorage.setItem('myla_proj', JSON.stringify(p)); } catch (e) {}
+        $('p-msg').textContent = 'Saved.'; $('p-msg').className = 'msg ok';
+        renderProjection();
+    }
+    function renderProjection() {
+        const p = projGet();
+        const perJoin = p.price * (p.conv / 100) * p.months;
+        const all = sum(days);
+        const allPaying = all.joined * (p.conv / 100);
+        const allLife = all.joined * perJoin;
+        const net = allLife - all.adSpend;
+        const costPerJoin = all.joined ? all.adSpend / all.joined : 0;
+        const margin = perJoin - costPerJoin;
+        const actualConv = all.joined ? (all.paid / all.joined * 100) : 0;
+        const card = (c, l, v, s2) => '<div class="kpi ' + c + '"><div class="kpi-label">' + l + '</div><div class="kpi-val">' + v + '</div><div class="kpi-sub">' + s2 + '</div></div>';
+        $('p-kpis').innerHTML =
+            card('teal', 'Value Per Join', usd(perJoin), p.conv + '% paid x ' + p.months + ' mo x ' + usd(p.price)) +
+            card('red', 'Cost Per Join', usd(costPerJoin), usd(all.adSpend) + ' spent') +
+            card(margin >= 0 ? 'teal' : 'red', 'Margin Per Join', usd(margin), margin >= 0 ? 'profitable at these numbers' : 'losing money on every join') +
+            card('', 'Projected Paying', Math.round(allPaying).toLocaleString(), all.joined.toLocaleString() + ' joined total') +
+            card('amber', 'Projected MRR', usd(allPaying * p.price), 'if they all stay') +
+            card('teal', 'Projected Lifetime Rev', usd(allLife), 'over ' + p.months + ' months') +
+            card(net >= 0 ? 'teal' : 'red', 'Projected Net', usd(net), 'after ' + usd(all.adSpend) + ' ad spend') +
+            card('', 'Months To Pay Back Ads', allPaying * p.price ? (all.adSpend / (allPaying * p.price)).toFixed(1) : '-', 'at projected MRR') +
+            card('', 'Actual Trial To Paid', all.paid ? actualConv.toFixed(1) + '%' : '-', 'from numbers you entered');
+        const months = [...new Set(days.map(r => monthName(r.date)))];
+        const rows = months.map(m => {
+            const t = sum(days.filter(r => monthName(r.date) === m));
+            const paying = t.joined * (p.conv / 100);
+            return { label: m, joins: t.joined, paying: paying, mrr: paying * p.price, life: t.joined * perJoin, spend: t.adSpend };
+        });
+        const cell = r => '<tr><td style="font-weight:600">' + r.label + '</td>' +
+            '<td style="font-weight:700">' + r.joins.toLocaleString() + '</td>' +
+            '<td>' + r.paying.toFixed(1) + '</td><td>' + usd(r.mrr) + '</td>' +
+            '<td style="color:var(--teal);font-weight:700">' + usd(r.life) + '</td>' +
+            '<td style="color:var(--coral)">' + usd(r.spend) + '</td>' +
+            '<td style="font-weight:700;color:' + (r.life - r.spend >= 0 ? 'var(--teal)' : 'var(--coral)') + '">' + usd(r.life - r.spend) + '</td>' +
+            '<td>' + (r.spend ? (r.life / r.spend).toFixed(2) + 'x' : '-') + '</td></tr>';
+        $('p-tbody').innerHTML = rows.length ? rows.slice().reverse().map(cell).join('')
+            : '<tr><td colspan="8" class="empty">No data yet.</td></tr>';
+        const bar = (label, vals, color) => ({ label: label, data: vals, backgroundColor: color, borderRadius: 4, maxBarThickness: 42 });
+        cProj = draw('chart-proj', cProj, rows.map(r => r.label), [bar('Projected Lifetime Rev', rows.map(r => r.life), '#2dd4bf'), bar('Ad Spend', rows.map(r => r.spend), '#f87171')], v => String.fromCharCode(36) + v.toLocaleString());
+    }
     const now = new Date();
     $('d-date').value = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
-    render(); pull().then(loadDay);
+    projFill(); render(); pull().then(loadDay);
     setInterval(() => { if (!document.hidden) pull(); }, 5000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) pull(); });
     window.addEventListener('hashchange', () => { code = readCode(); pull(); });
