@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>Tracker | Speed Creators</title>
+<meta name="robots" content="noindex,nofollow"><title>Speed Creators | Sales</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
@@ -71,15 +71,15 @@ select[data-v="Follow-up booked"]{color:var(--o);background:rgba(240,198,116,.12
 #toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:90;align-items:center}
 .toast{background:#1c2026;border:1px solid var(--bd);padding:8px 16px;border-radius:99px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:ti .25s}.toast.bad{border-color:var(--r);color:var(--r)}.toast.out{opacity:0;transition:.4s}
 @keyframes ti{from{opacity:0;transform:translateY(10px)}}
-button{border-radius:99px}select,input:not([type=checkbox]),textarea{border-radius:14px}.btn.p{color:#fff}.tabs,.seg,.tab,.sg,.chip,.tag,.sync{border-radius:99px}.card h2,.k .muted{letter-spacing:.06em}.k{border-radius:24px}.pop,.dr{border-radius:24px}.card,.k{background:var(--s1);box-shadow:none;border-color:rgba(255,255,255,.06)}.k:hover{transform:none;border-color:rgba(255,255,255,.14)}.k b{background:none;-webkit-text-fill-color:initial;color:var(--tx);font-weight:600}body:before{opacity:.45}.card{padding:22px}.kpis{gap:14px}.btn.p{box-shadow:none}.mark{box-shadow:none}.hdr{border-bottom-color:rgba(255,255,255,.05)}</style></head><body>
-<div id="login" class="login card" style="display:none"><div class="mark"></div><h1>Tracker</h1><p class="muted">Enter your email. A sign-in link will be sent to it.</p>
+button{border-radius:99px}select,input:not([type=checkbox]),textarea{border-radius:14px}.btn.p{color:#fff}.tabs,.seg,.tab,.sg,.chip,.tag,.sync{border-radius:99px}.card h2,.k .muted{letter-spacing:.06em}.k{border-radius:24px}.pop,.dr{border-radius:24px}.card,.k{background:var(--s1);box-shadow:none;border-color:rgba(255,255,255,.06)}.k:hover{transform:none;border-color:rgba(255,255,255,.14)}.k b{background:none;-webkit-text-fill-color:initial;color:var(--tx);font-weight:600}body:before{opacity:.45}.card{padding:22px}.kpis{gap:14px}.btn.p{box-shadow:none}.mark{box-shadow:none}.hdr{border-bottom-color:rgba(255,255,255,.05)}.logo{gap:12px}.logo .sub{font-weight:500;font-size:12px;color:var(--mu);border:1px solid var(--bd);border-radius:99px;padding:1px 10px}.mark{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:11px}.ph{margin:6px 0 22px}.ph h1{font-size:34px;letter-spacing:-.035em;font-weight:700;margin:0}.ph .muted{font-size:13px;margin-top:4px}.k{padding:20px 22px}.k b{font-size:38px;letter-spacing:-.04em;margin:6px 0 4px}.k .muted{font-weight:500;text-transform:uppercase;font-size:10.5px;letter-spacing:.09em}.who{display:flex;align-items:center;gap:11px}.av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,rgba(139,156,255,.3),rgba(111,123,224,.1));border:1px solid rgba(139,156,255,.3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#cfd6ff;flex:none}th{background:transparent}tbody tr:hover{background:rgba(255,255,255,.03)}.card{border-radius:22px}.login{max-width:420px}.login h1{font-size:26px;letter-spacing:-.03em}.login .mark{width:54px;height:54px;border-radius:17px}</style></head><body>
+<div id="login" class="login card" style="display:none"><div class="mark"><svg viewBox="0 0 24 24" width="17" height="17" fill="#fff"><path d="M13.2 2 4.5 13.4h5.6L9 22l9-11.6h-5.7z"/></svg></div><h1>Speed Creators</h1><p class="muted">Sales dashboard. Enter your email and we will send you a secure sign-in link.</p>
 <input id="em" type="email" placeholder="you@company.com"><button class="btn p" id="send">Send sign-in link</button><p id="lmsg" class="muted"></p></div>
 <div id="app" style="display:none">
-<header class="hdr"><div class="hin"><div class="logo"><span class="mark"></span>Tracker</div>
+<header class="hdr"><div class="hin"><div class="logo"><span class="mark"><svg viewBox="0 0 24 24" width="17" height="17" fill="#fff"><path d="M13.2 2 4.5 13.4h5.6L9 22l9-11.6h-5.7z"/></svg></span><span>Speed Creators</span><span class="sub">Sales</span></div>
 <nav class="tabs"><button class="tab" data-t="overview">Overview</button><button class="tab" data-t="calls">Calls</button><button class="tab" data-t="settings">Customize</button></nav>
 <div class="sp"></div><span id="sync" class="sync"><i></i><span></span></span><button class="btn" id="csvBtn">Export</button><button class="btn p" id="addBtn">+ Add call</button><button class="btn g" id="lo">Sign out</button></div></header>
 <main class="wrap">
-<div id="fb" class="fb"><div class="seg" id="seg"></div><select id="foff"></select><input id="fq" placeholder="Search leads   ( / )"><label class="tg"><input type="checkbox" id="cxT"> Cancelled</label><div class="sp"></div>
+<div class="ph"><h1 id="ptitle"></h1><div class="muted" id="psub"></div></div><div id="fb" class="fb"><div class="seg" id="seg"></div><select id="foff"></select><input id="fq" placeholder="Search leads   ( / )"><label class="tg"><input type="checkbox" id="cxT"> Cancelled</label><div class="sp"></div>
 <div class="rw"><button class="btn" id="rangeBtn"></button><div id="pop" class="pop">
 <div class="bar"><button class="btn" data-p="7">7d</button><button class="btn" data-p="30">30d</button><button class="btn" data-p="m">This month</button><button class="btn" data-p="pm">Last month</button><button class="btn" data-p="all">All time</button></div>
 <div class="bar"><input type="date" id="rf1"><input type="date" id="rt1"></div>
@@ -112,7 +112,7 @@ const fdt=s=>new Date(s).toLocaleString([], {month:"short",day:"numeric",hour:"n
 const fday=k=>P(k).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"});
 const money=n=>"$"+Math.round(n).toLocaleString();
 const inR=(s,a,b)=>{if(!a&&!b)return true;const k=dk(s);return(!a||k>=a)&&(!b||k<=b)};
-const lead=r=>(r.lead_email||r.lead_name||r.id).toLowerCase();
+const ini=s=>String(s||"?").replace(/[^A-Za-z ]/g,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"?";const lead=r=>(r.lead_email||r.lead_name||r.id).toLowerCase();
 function toast(t,bad){const d=document.createElement("div");d.className="toast"+(bad?" bad":"");d.textContent=t;$("toasts").appendChild(d);setTimeout(()=>d.classList.add("out"),1800);setTimeout(()=>d.remove(),2300)}
 function show(a){$("login").style.display=a?"none":"block";$("app").style.display=a?"block":"none"}
 async function load(){
@@ -145,7 +145,7 @@ function render(){if(!S.loaded)return;
  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.t===S.tab));
  ["overview","calls","settings"].forEach(t=>$("v-"+t).style.display=S.tab===t?"block":"none");
  $("fb").style.display=S.tab==="settings"?"none":"flex";
- bar();syncPill();
+ bar();syncPill();$("ptitle").textContent={overview:"Overview",calls:"Calls",settings:"Customize"}[S.tab];$("psub").textContent=S.tab==="settings"?"Fields and lists that shape this dashboard":((S.rf||S.rt)?fday(S.rf||S.rt)+(S.rt&&S.rt!==S.rf?" to "+fday(S.rt):""):"All time")+" \u00b7 "+S.cat+" calls";
  if(S.tab==="overview")overview();else if(S.tab==="calls")calls();else settings()}
 function bar(){
  $("seg").innerHTML=CATS.map(c=>'<button class="sg'+(S.cat===c?" on":"")+'" data-cat="'+esc(c)+'">'+esc(c==="Partner / vendor"?"Vendor":c)+'</button>').join("");
@@ -216,7 +216,7 @@ function calls(){const b=base().filter(r=>inR(r.start_utc,S.rf,S.rt)),now=new Da
  if(S.needs)past=past.filter(r=>!r.outcome&&!r.cancelled);
  $("up").innerHTML=tbl(up,false);$("past").innerHTML=tbl(past,true);$("upn").textContent=up.length;$("pastn").textContent=past.length}
 function tbl(a,past){if(!a.length)return '<div class="empty">Nothing here.</div>';const C=cols().filter(c=>past||!c.past);
- return "<table><thead><tr><th>When</th><th>Lead</th><th>Stage</th><th>Offer</th>"+C.map(c=>"<th>"+esc(c.label)+"</th>").join("")+"<th></th></tr></thead><tbody>"+a.map(r=>'<tr data-open="'+esc(r.id)+'" class="'+(r.cancelled?"dim":"")+'"><td>'+fdt(r.start_utc)+'</td><td><div class="nm">'+esc(r.lead_name)+'</div><div class="muted">'+esc(r.lead_email)+"</div></td><td>"+stag(r.stage)+"</td><td>"+esc(r.offer)+'</td>'+C.map(c=>"<td>"+ctl(r,c)+"</td>").join("")+'<td class="muted">&rsaquo;</td></tr>').join("")+"</tbody></table>"}
+ return "<table><thead><tr><th>When</th><th>Lead</th><th>Stage</th><th>Offer</th>"+C.map(c=>"<th>"+esc(c.label)+"</th>").join("")+"<th></th></tr></thead><tbody>"+a.map(r=>'<tr data-open="'+esc(r.id)+'" class="'+(r.cancelled?"dim":"")+'"><td>'+fdt(r.start_utc)+'</td><td><div class="who"><span class="av">'+esc(ini(r.lead_name))+'</span><div><div class="nm">'+esc(r.lead_name)+'</div><div class="muted">'+esc(r.lead_email)+"</div></div></div></td><td>"+stag(r.stage)+"</td><td>"+esc(r.offer)+'</td>'+C.map(c=>"<td>"+ctl(r,c)+"</td>").join("")+'<td class="muted">&rsaquo;</td></tr>').join("")+"</tbody></table>"}
 function fld(l,h){return '<div class="fld"><label>'+l+"</label>"+h+"</div>"}
 function openDrawer(id){S.drawer=id;const r=id==="new"?null:S.rows.find(x=>x.id===id);if(id!=="new"&&!r)return;
  let h;
